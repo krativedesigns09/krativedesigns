@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BuildSectionsRouteImport } from './routes/build.sections'
+import { Route as BuildReviewRouteImport } from './routes/build.review'
+import { Route as BuildFormRouteImport } from './routes/build.form'
 
 const ServicesRoute = ServicesRouteImport.update({
   id: '/services',
@@ -28,34 +30,63 @@ const BuildSectionsRoute = BuildSectionsRouteImport.update({
   path: '/build/sections',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BuildReviewRoute = BuildReviewRouteImport.update({
+  id: '/build/review',
+  path: '/build/review',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BuildFormRoute = BuildFormRouteImport.update({
+  id: '/build/form',
+  path: '/build/form',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/services': typeof ServicesRoute
+  '/build/form': typeof BuildFormRoute
+  '/build/review': typeof BuildReviewRoute
   '/build/sections': typeof BuildSectionsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/services': typeof ServicesRoute
+  '/build/form': typeof BuildFormRoute
+  '/build/review': typeof BuildReviewRoute
   '/build/sections': typeof BuildSectionsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/services': typeof ServicesRoute
+  '/build/form': typeof BuildFormRoute
+  '/build/review': typeof BuildReviewRoute
   '/build/sections': typeof BuildSectionsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/services' | '/build/sections'
+  fullPaths:
+    | '/'
+    | '/services'
+    | '/build/form'
+    | '/build/review'
+    | '/build/sections'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/services' | '/build/sections'
-  id: '__root__' | '/' | '/services' | '/build/sections'
+  to: '/' | '/services' | '/build/form' | '/build/review' | '/build/sections'
+  id:
+    | '__root__'
+    | '/'
+    | '/services'
+    | '/build/form'
+    | '/build/review'
+    | '/build/sections'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ServicesRoute: typeof ServicesRoute
+  BuildFormRoute: typeof BuildFormRoute
+  BuildReviewRoute: typeof BuildReviewRoute
   BuildSectionsRoute: typeof BuildSectionsRoute
 }
 
@@ -82,12 +113,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BuildSectionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/build/review': {
+      id: '/build/review'
+      path: '/build/review'
+      fullPath: '/build/review'
+      preLoaderRoute: typeof BuildReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/build/form': {
+      id: '/build/form'
+      path: '/build/form'
+      fullPath: '/build/form'
+      preLoaderRoute: typeof BuildFormRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ServicesRoute: ServicesRoute,
+  BuildFormRoute: BuildFormRoute,
+  BuildReviewRoute: BuildReviewRoute,
   BuildSectionsRoute: BuildSectionsRoute,
 }
 export const routeTree = rootRouteImport
