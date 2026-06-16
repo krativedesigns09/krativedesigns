@@ -79,14 +79,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
+      { title: "Krative Resume Builder" },
+      { name: "description", content: "Build professional ATS-friendly resumes online. Choose sections, enter information through an interactive form, preview your resume in real time, and download h" },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { property: "og:title", content: "Krative Resume Builder" },
+      { property: "og:description", content: "Build professional ATS-friendly resumes online. Choose sections, enter information through an interactive form, preview your resume in real time, and download h" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "Krative Resume Builder" },
+      { name: "twitter:description", content: "Build professional ATS-friendly resumes online. Choose sections, enter information through an interactive form, preview your resume in real time, and download h" },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/PnmJc9R7A8a311UayLgYke33FoH3/social-images/social-1781601560849-1000084139.webp" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/PnmJc9R7A8a311UayLgYke33FoH3/social-images/social-1781601560849-1000084139.webp" },
     ],
     links: [
       {
