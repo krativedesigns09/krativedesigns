@@ -30,7 +30,7 @@ interface ResumeRow {
 function Dashboard() {
   const { user, isAdmin, signOut } = useAuth();
   const navigate = useNavigate();
-  const { setData, setSelectedSections, reset } = useResumeStore();
+  const { setData, setSelectedSections, reset, setCurrentResume } = useResumeStore();
   const [resumes, setResumes] = useState<ResumeRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [renameOpen, setRenameOpen] = useState<ResumeRow | null>(null);
@@ -61,8 +61,8 @@ function Dashboard() {
     const { error } = await supabase.from("resumes").insert({
       user_id: user!.id,
       name: r.name + " (copy)",
-      data: r.data,
-      selected_sections: r.selected_sections,
+      data: r.data as never,
+      selected_sections: r.selected_sections as never,
     });
     if (error) toast.error(error.message); else { toast.success("Duplicated"); load(); }
   };
