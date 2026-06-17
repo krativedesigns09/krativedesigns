@@ -53,7 +53,7 @@ function Dashboard() {
     reset();
     Object.entries(r.data).forEach(([k, v]) => setData(k as keyof ResumeData, v as never));
     setSelectedSections(r.selected_sections);
-    useResumeStore.setState({ currentResumeId: r.id, currentResumeName: r.name } as never);
+    setCurrentResume(r.id, r.name);
     navigate({ to: "/build/form" });
   };
 
@@ -81,7 +81,7 @@ function Dashboard() {
 
   const createNew = () => {
     reset();
-    useResumeStore.setState({ currentResumeId: null, currentResumeName: null } as never);
+    setCurrentResume(null, null);
     navigate({ to: "/build/sections" });
   };
 

@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { ArrowRight, Check, FileText, Shield, Sparkles, Zap } from "lucide-react";
+import { ArrowRight, Check, FileText, LayoutDashboard, Shield, Sparkles, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { adminConfig } from "@/lib/resume/admin-config";
+import { useAuth } from "@/lib/auth-context";
+import { SiteFooter } from "@/components/SiteFooter";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -26,12 +28,13 @@ function Landing() {
       <ProductCard />
       <Features />
       <Pricing />
-      <Footer />
+      <SiteFooter />
     </div>
   );
 }
 
 function Nav() {
+  const { user } = useAuth();
   return (
     <header className="sticky top-0 z-30 border-b border-border/60 bg-background/70 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
@@ -41,6 +44,11 @@ function Nav() {
         </Link>
         <div className="flex items-center gap-2">
           <ThemeToggle />
+          {user ? (
+            <Button asChild size="sm" variant="outline"><Link to="/dashboard"><LayoutDashboard className="mr-1 h-4 w-4" />Dashboard</Link></Button>
+          ) : (
+            <Button asChild size="sm" variant="ghost"><Link to="/auth">Sign in</Link></Button>
+          )}
           <Button asChild size="sm"><Link to="/services">Get started</Link></Button>
         </div>
       </div>
@@ -183,10 +191,3 @@ function Pricing() {
   );
 }
 
-function Footer() {
-  return (
-    <footer className="border-t py-8 text-center text-sm text-muted-foreground">
-      © {new Date().getFullYear()} {adminConfig.brand.name}.
-    </footer>
-  );
-}
