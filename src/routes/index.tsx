@@ -49,7 +49,7 @@ function Nav() {
           ) : (
             <Button asChild size="sm" variant="ghost"><Link to="/auth">Sign in</Link></Button>
           )}
-          <Button asChild size="sm"><Link to="/services">Get started</Link></Button>
+          <Button asChild size="sm"><Link to="/auth">Get started</Link></Button>
         </div>
       </div>
     </header>
