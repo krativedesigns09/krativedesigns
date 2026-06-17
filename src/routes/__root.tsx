@@ -16,7 +16,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth-context";
 import { SiteSettingsProvider } from "@/components/SiteSettingsProvider";
 
-/* ---------------------- ERROR + NOT FOUND ---------------------- */
+/* ---------------- ERROR PAGE ---------------- */
 
 function NotFoundComponent() {
   return (
@@ -30,7 +30,7 @@ function NotFoundComponent() {
         <div className="mt-6">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
             Go home
           </Link>
@@ -45,35 +45,30 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   const router = useRouter();
 
   useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    reportLovableError(error, { boundary: "tanstack_root_error" });
   }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
+        <h1 className="text-xl font-semibold">Something went wrong</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          Try refreshing or going back home.
         </p>
 
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+        <div className="mt-6 flex gap-2 justify-center">
           <button
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground"
           >
-            Try again
+            Retry
           </button>
 
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Go home
+          <a href="/" className="rounded-md border px-4 py-2 text-sm">
+            Home
           </a>
         </div>
       </div>
@@ -81,7 +76,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
-/* ---------------------- ROUTE CONFIG ---------------------- */
+/* ---------------- ROUTE CONFIG ---------------- */
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -92,27 +87,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Build professional ATS-friendly resumes online. Choose sections, enter information through an interactive form, preview your resume in real time.",
+          "Build ATS-friendly resumes online with live preview and export features.",
       },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Krative Resume Builder" },
-      { property: "og:description", content: "Build professional ATS-friendly resumes online." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
     ],
 
     links: [
       {
         rel: "stylesheet",
         href: appCss,
-      },
-    ],
-
-    scripts: [
-      {
-        src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2486019032025370",
-        async: true,
-        crossOrigin: "anonymous",
       },
     ],
   }),
@@ -123,13 +106,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
-/* ---------------------- ROOT SHELL ---------------------- */
+/* ---------------- ROOT SHELL (IMPORTANT: ADSENSE HERE) ---------------- */
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
         <HeadContent />
+
+        {/* ✅ GOOGLE ADSENSE SCRIPT (SAFE PLACE) */}
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2486019032025370"
+          crossOrigin="anonymous"
+        ></script>
       </head>
 
       <body>
@@ -140,7 +130,7 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-/* ---------------------- ROOT COMPONENT ---------------------- */
+/* ---------------- ROOT APP ---------------- */
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
