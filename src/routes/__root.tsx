@@ -16,15 +16,15 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth-context";
 import { SiteSettingsProvider } from "@/components/SiteSettingsProvider";
 
-/* ---------------- ERROR COMPONENTS ---------------- */
+/* ---------------- NOT FOUND ---------------- */
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="flex min-h-screen items-center justify-center">
       <div className="text-center">
-        <h1 className="text-7xl font-bold">404</h1>
-        <p className="mt-2 text-muted-foreground">Page not found</p>
-        <Link to="/" className="text-primary underline mt-4 inline-block">
+        <h1 className="text-5xl font-bold">404</h1>
+        <p className="mt-2">Page not found</p>
+        <Link to="/" className="text-blue-500 underline mt-4 inline-block">
           Go home
         </Link>
       </div>
@@ -32,18 +32,20 @@ function NotFoundComponent() {
   );
 }
 
+/* ---------------- ERROR ---------------- */
+
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
 
   useEffect(() => {
-    reportLovableError(error, { boundary: "root_error" });
+    reportLovableError(error, { boundary: "root" });
   }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center">
       <div className="text-center">
-        <h1 className="text-xl font-semibold">Something broke</h1>
+        <h1 className="text-xl font-semibold">Something went wrong</h1>
 
         <button
           onClick={() => {
@@ -93,13 +95,6 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
-
-        {/* ✅ ADSENSE SAFE PLACE (ONLY HERE) */}
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2486019032025370"
-          crossOrigin="anonymous"
-        ></script>
       </head>
 
       <body>
