@@ -24,8 +24,6 @@ export function DownloadButtons() {
       selected_sections: selectedSections as never,
     };
     if (currentResumeId) {
-      await supabase.from("resumes").update({ ...payload, download_count: 1 }).eq("id", currentResumeId);
-      await supabase.rpc as never;
       await supabase.from("resumes").update({ name: payload.name, data: payload.data, selected_sections: payload.selected_sections }).eq("id", currentResumeId);
     } else {
       const { data: ins } = await supabase.from("resumes").insert(payload).select("id,name").maybeSingle();
