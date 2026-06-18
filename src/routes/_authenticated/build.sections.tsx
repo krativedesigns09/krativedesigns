@@ -10,7 +10,7 @@ import { SECTIONS } from "@/lib/resume/types";
 import type { SectionKey } from "@/lib/resume/types";
 import { adminConfig } from "@/lib/resume/admin-config";
 
-export const Route = createFileRoute("/build/sections")({
+export const Route = createFileRoute("/_authenticated/build/sections")({
   head: () => ({
     meta: [
       { title: "Choose sections · Resume Builder Pro" },

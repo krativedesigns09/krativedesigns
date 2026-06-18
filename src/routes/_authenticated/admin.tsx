@@ -13,14 +13,32 @@ import { useAuth } from "@/lib/auth-context";
 import { useSiteSettings } from "@/components/SiteSettingsProvider";
 import { defaultSettings, type SiteSettings } from "@/lib/site-settings";
 import { toast } from "sonner";
-import { ArrowLeft, Save, Loader2 } from "lucide-react";
+import { ArrowLeft, Save, Loader2, CheckCircle2, XCircle, Eye } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [{ title: "Admin — Resume Builder Pro" }, { name: "robots", content: "noindex" }] }),
   component: AdminPage,
 });
 
-interface Stats { users: number; resumes: number; downloads: number; admins: number }
+interface Stats { users: number; resumes: number; downloads: number; admins: number; pending: number }
+
+interface PaymentReq {
+  id: string;
+  user_id: string;
+  resume_id: string | null;
+  resume_name: string | null;
+  full_name: string;
+  email: string;
+  transaction_id: string;
+  upi_id: string | null;
+  amount: number;
+  screenshot_url: string | null;
+  status: string;
+  reject_reason: string | null;
+  created_at: string;
+}
 
 function AdminPage() {
   const { isAdmin, loading: authLoading, user } = useAuth();
@@ -28,8 +46,13 @@ function AdminPage() {
   const navigate = useNavigate();
   const [settings, setSettings] = useState<SiteSettings>(defaultSettings);
   const [saving, setSaving] = useState(false);
-  const [stats, setStats] = useState<Stats>({ users: 0, resumes: 0, downloads: 0, admins: 0 });
+  const [stats, setStats] = useState<Stats>({ users: 0, resumes: 0, downloads: 0, admins: 0, pending: 0 });
   const [usersList, setUsersList] = useState<Array<{ id: string; email: string; full_name: string; created_at: string }>>([]);
+  const [requests, setRequests] = useState<PaymentReq[]>([]);
+  const [reqFilter, setReqFilter] = useState<"pending" | "approved" | "rejected" | "all">("pending");
+  const [viewing, setViewing] = useState<PaymentReq | null>(null);
+  const [rejectReason, setRejectReason] = useState("");
+  const [acting, setActing] = useState(false);
 
   useEffect(() => { setSettings(live); }, [live]);
 
@@ -37,21 +60,45 @@ function AdminPage() {
     if (!authLoading && !isAdmin) navigate({ to: "/dashboard" });
   }, [isAdmin, authLoading, navigate]);
 
+  const loadRequests = async () => {
+    let q = supabase.from("payment_requests").select("*").order("created_at", { ascending: false });
+    if (reqFilter !== "all") q = q.eq("status", reqFilter);
+    const { data } = await q;
+    setRequests((data ?? []) as PaymentReq[]);
+  };
+
   useEffect(() => {
     if (!isAdmin) return;
     (async () => {
-      const [{ count: u }, { count: r }, { data: dl }, { count: a }, { data: ul }] = await Promise.all([
+      const [{ count: u }, { count: r }, { data: dl }, { count: a }, { data: ul }, { count: p }] = await Promise.all([
         supabase.from("profiles").select("*", { count: "exact", head: true }),
         supabase.from("resumes").select("*", { count: "exact", head: true }),
         supabase.from("resumes").select("download_count"),
         supabase.from("user_roles").select("*", { count: "exact", head: true }).eq("role", "admin"),
         supabase.from("profiles").select("id,email,full_name,created_at").order("created_at", { ascending: false }).limit(50),
+        supabase.from("payment_requests").select("*", { count: "exact", head: true }).eq("status", "pending"),
       ]);
       const downloads = (dl ?? []).reduce((s, x: { download_count: number }) => s + (x.download_count || 0), 0);
-      setStats({ users: u ?? 0, resumes: r ?? 0, downloads, admins: a ?? 0 });
+      setStats({ users: u ?? 0, resumes: r ?? 0, downloads, admins: a ?? 0, pending: p ?? 0 });
       setUsersList((ul ?? []) as never);
     })();
-  }, [isAdmin]);
+    loadRequests();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdmin, reqFilter]);
+
+  const decide = async (id: string, status: "approved" | "rejected", reason?: string) => {
+    setActing(true);
+    const { error } = await supabase
+      .from("payment_requests")
+      .update({ status, reject_reason: reason ?? null, reviewed_by: user?.id, reviewed_at: new Date().toISOString() })
+      .eq("id", id);
+    setActing(false);
+    if (error) return toast.error(error.message);
+    toast.success(`Request ${status}`);
+    setViewing(null);
+    setRejectReason("");
+    loadRequests();
+  };
 
   const save = async () => {
     setSaving(true);
@@ -88,9 +135,14 @@ function AdminPage() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-6">
-        <Tabs defaultValue="overview">
+        <Tabs defaultValue="requests">
           <TabsList className="flex-wrap">
             <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="requests">
+              Payment Requests
+              {stats.pending > 0 && <Badge variant="destructive" className="ml-2 h-5 px-1.5">{stats.pending}</Badge>}
+            </TabsTrigger>
+            <TabsTrigger value="payment">Payment Settings</TabsTrigger>
             <TabsTrigger value="users">Users</TabsTrigger>
             <TabsTrigger value="brand">Branding</TabsTrigger>
             <TabsTrigger value="donation">Donation</TabsTrigger>
@@ -102,13 +154,58 @@ function AdminPage() {
           </TabsList>
 
           <TabsContent value="overview" className="pt-4">
-            <div className="grid gap-3 sm:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-5">
               <Stat label="Total Users" value={stats.users} />
               <Stat label="Resumes Created" value={stats.resumes} />
               <Stat label="Total Downloads" value={stats.downloads} />
               <Stat label="Admins" value={stats.admins} />
+              <Stat label="Pending Payments" value={stats.pending} />
             </div>
           </TabsContent>
+
+          <TabsContent value="requests" className="pt-4 space-y-3">
+            <div className="flex flex-wrap gap-2">
+              {(["pending", "approved", "rejected", "all"] as const).map((f) => (
+                <Button key={f} size="sm" variant={reqFilter === f ? "default" : "outline"} onClick={() => setReqFilter(f)}>
+                  {f}
+                </Button>
+              ))}
+            </div>
+            <Card><CardContent className="p-0">
+              <div className="divide-y">
+                {requests.map((r) => (
+                  <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 p-3 text-sm">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium">{r.full_name} <span className="text-xs text-muted-foreground">· {r.email}</span></p>
+                      <p className="text-xs text-muted-foreground">
+                        UTR: <code className="font-mono">{r.transaction_id}</code> · ₹{r.amount} · {new Date(r.created_at).toLocaleString()}
+                      </p>
+                      <p className="text-xs text-muted-foreground truncate">Resume: {r.resume_name || r.resume_id}</p>
+                    </div>
+                    <Badge variant={r.status === "approved" ? "default" : r.status === "rejected" ? "destructive" : "secondary"}>{r.status}</Badge>
+                    <Button size="sm" variant="outline" onClick={() => setViewing(r)}><Eye className="mr-1 h-3.5 w-3.5" />Review</Button>
+                  </div>
+                ))}
+                {requests.length === 0 && <p className="p-6 text-center text-sm text-muted-foreground">No requests.</p>}
+              </div>
+            </CardContent></Card>
+          </TabsContent>
+
+          <TabsContent value="payment" className="space-y-3 pt-4">
+            <Toggle label="Payment System (require payment before download)" value={settings.payment.enabled} onChange={(v) => update("payment", { ...settings.payment, enabled: v })} />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label>Amount</Label>
+                <Input type="number" value={settings.payment.amount} onChange={(e) => update("payment", { ...settings.payment, amount: Number(e.target.value) })} />
+              </div>
+              <Field label="Currency" value={settings.payment.currency} onChange={(v) => update("payment", { ...settings.payment, currency: v })} />
+            </div>
+            <Field label="UPI ID" value={settings.payment.upiId} onChange={(v) => update("payment", { ...settings.payment, upiId: v })} placeholder="yourname@upi" />
+            <Field label="QR code image URL" value={settings.payment.qrImageUrl} onChange={(v) => update("payment", { ...settings.payment, qrImageUrl: v })} />
+            <FieldArea label="Payment instructions" value={settings.payment.instructions} onChange={(v) => update("payment", { ...settings.payment, instructions: v })} rows={4} />
+            <FieldArea label="Help contact note" value={settings.payment.contactNote} onChange={(v) => update("payment", { ...settings.payment, contactNote: v })} rows={2} />
+          </TabsContent>
+
 
           <TabsContent value="users" className="pt-4">
             <Card><CardContent className="p-0">
@@ -180,6 +277,59 @@ function AdminPage() {
           </TabsContent>
         </Tabs>
       </main>
+
+      <Dialog open={!!viewing} onOpenChange={(v) => { if (!v) { setViewing(null); setRejectReason(""); } }}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Payment Request</DialogTitle>
+            <DialogDescription>Verify the transaction before approving.</DialogDescription>
+          </DialogHeader>
+          {viewing && (
+            <div className="space-y-2 text-sm">
+              <Row k="Name" v={viewing.full_name} />
+              <Row k="Email" v={viewing.email} />
+              <Row k="Transaction ID" v={viewing.transaction_id} mono />
+              <Row k="UPI" v={viewing.upi_id ?? "—"} />
+              <Row k="Amount" v={`${viewing.amount}`} />
+              <Row k="Resume" v={viewing.resume_name || viewing.resume_id || "—"} />
+              <Row k="Submitted" v={new Date(viewing.created_at).toLocaleString()} />
+              <Row k="Status" v={viewing.status} />
+              {viewing.screenshot_url && (
+                <a href={viewing.screenshot_url} target="_blank" rel="noreferrer">
+                  <img src={viewing.screenshot_url} alt="Screenshot" className="mt-2 max-h-64 rounded border object-contain" />
+                </a>
+              )}
+              {viewing.status === "pending" && (
+                <div className="pt-2">
+                  <Label>Rejection reason (only if rejecting)</Label>
+                  <Textarea value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} rows={2} placeholder="e.g. Invalid UTR" />
+                </div>
+              )}
+            </div>
+          )}
+          <DialogFooter>
+            {viewing?.status === "pending" && (
+              <>
+                <Button variant="destructive" disabled={acting} onClick={() => decide(viewing!.id, "rejected", rejectReason || "Not specified")}>
+                  <XCircle className="mr-1 h-4 w-4" />Reject
+                </Button>
+                <Button disabled={acting} onClick={() => decide(viewing!.id, "approved")}>
+                  <CheckCircle2 className="mr-1 h-4 w-4" />Approve
+                </Button>
+              </>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function Row({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
+  return (
+    <div className="flex justify-between gap-3 border-b py-1">
+      <span className="text-muted-foreground">{k}</span>
+      <span className={mono ? "font-mono text-xs" : ""}>{v}</span>
     </div>
   );
 }

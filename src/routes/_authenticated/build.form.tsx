@@ -14,7 +14,7 @@ import { ResumePreview } from "@/components/resume/ResumePreview";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { adminConfig } from "@/lib/resume/admin-config";
 
-export const Route = createFileRoute("/build/form")({
+export const Route = createFileRoute("/_authenticated/build/form")({
   head: () => ({
     meta: [
       { title: "Build your resume · Resume Builder Pro" },
