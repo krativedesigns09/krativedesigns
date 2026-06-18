@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as ServicesRouteImport } from './routes/services'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as DisclaimerRouteImport } from './routes/disclaimer'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -19,11 +18,12 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as BuildSectionsRouteImport } from './routes/build.sections'
-import { Route as BuildReviewRouteImport } from './routes/build.review'
-import { Route as BuildFormRouteImport } from './routes/build.form'
+import { Route as AuthenticatedServicesRouteImport } from './routes/_authenticated/services'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedBuildSectionsRouteImport } from './routes/_authenticated/build.sections'
+import { Route as AuthenticatedBuildReviewRouteImport } from './routes/_authenticated/build.review'
+import { Route as AuthenticatedBuildFormRouteImport } from './routes/_authenticated/build.form'
 
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
@@ -33,11 +33,6 @@ const TermsRoute = TermsRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ServicesRoute = ServicesRouteImport.update({
-  id: '/services',
-  path: '/services',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -74,20 +69,10 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BuildSectionsRoute = BuildSectionsRouteImport.update({
-  id: '/build/sections',
-  path: '/build/sections',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BuildReviewRoute = BuildReviewRouteImport.update({
-  id: '/build/review',
-  path: '/build/review',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BuildFormRoute = BuildFormRouteImport.update({
-  id: '/build/form',
-  path: '/build/form',
-  getParentRoute: () => rootRouteImport,
+const AuthenticatedServicesRoute = AuthenticatedServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
@@ -99,6 +84,23 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedBuildSectionsRoute =
+  AuthenticatedBuildSectionsRouteImport.update({
+    id: '/build/sections',
+    path: '/build/sections',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedBuildReviewRoute =
+  AuthenticatedBuildReviewRouteImport.update({
+    id: '/build/review',
+    path: '/build/review',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedBuildFormRoute = AuthenticatedBuildFormRouteImport.update({
+  id: '/build/form',
+  path: '/build/form',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -107,14 +109,14 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/disclaimer': typeof DisclaimerRoute
   '/privacy': typeof PrivacyRoute
-  '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/build/form': typeof BuildFormRoute
-  '/build/review': typeof BuildReviewRoute
-  '/build/sections': typeof BuildSectionsRoute
+  '/services': typeof AuthenticatedServicesRoute
+  '/build/form': typeof AuthenticatedBuildFormRoute
+  '/build/review': typeof AuthenticatedBuildReviewRoute
+  '/build/sections': typeof AuthenticatedBuildSectionsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -123,14 +125,14 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/disclaimer': typeof DisclaimerRoute
   '/privacy': typeof PrivacyRoute
-  '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/build/form': typeof BuildFormRoute
-  '/build/review': typeof BuildReviewRoute
-  '/build/sections': typeof BuildSectionsRoute
+  '/services': typeof AuthenticatedServicesRoute
+  '/build/form': typeof AuthenticatedBuildFormRoute
+  '/build/review': typeof AuthenticatedBuildReviewRoute
+  '/build/sections': typeof AuthenticatedBuildSectionsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -141,14 +143,14 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/disclaimer': typeof DisclaimerRoute
   '/privacy': typeof PrivacyRoute
-  '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
-  '/build/form': typeof BuildFormRoute
-  '/build/review': typeof BuildReviewRoute
-  '/build/sections': typeof BuildSectionsRoute
+  '/_authenticated/services': typeof AuthenticatedServicesRoute
+  '/_authenticated/build/form': typeof AuthenticatedBuildFormRoute
+  '/_authenticated/build/review': typeof AuthenticatedBuildReviewRoute
+  '/_authenticated/build/sections': typeof AuthenticatedBuildSectionsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -159,11 +161,11 @@ export interface FileRouteTypes {
     | '/contact'
     | '/disclaimer'
     | '/privacy'
-    | '/services'
     | '/sitemap.xml'
     | '/terms'
     | '/admin'
     | '/dashboard'
+    | '/services'
     | '/build/form'
     | '/build/review'
     | '/build/sections'
@@ -175,11 +177,11 @@ export interface FileRouteTypes {
     | '/contact'
     | '/disclaimer'
     | '/privacy'
-    | '/services'
     | '/sitemap.xml'
     | '/terms'
     | '/admin'
     | '/dashboard'
+    | '/services'
     | '/build/form'
     | '/build/review'
     | '/build/sections'
@@ -192,14 +194,14 @@ export interface FileRouteTypes {
     | '/contact'
     | '/disclaimer'
     | '/privacy'
-    | '/services'
     | '/sitemap.xml'
     | '/terms'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
-    | '/build/form'
-    | '/build/review'
-    | '/build/sections'
+    | '/_authenticated/services'
+    | '/_authenticated/build/form'
+    | '/_authenticated/build/review'
+    | '/_authenticated/build/sections'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -210,12 +212,8 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   DisclaimerRoute: typeof DisclaimerRoute
   PrivacyRoute: typeof PrivacyRoute
-  ServicesRoute: typeof ServicesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
-  BuildFormRoute: typeof BuildFormRoute
-  BuildReviewRoute: typeof BuildReviewRoute
-  BuildSectionsRoute: typeof BuildSectionsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -232,13 +230,6 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/services': {
-      id: '/services'
-      path: '/services'
-      fullPath: '/services'
-      preLoaderRoute: typeof ServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -290,26 +281,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/build/sections': {
-      id: '/build/sections'
-      path: '/build/sections'
-      fullPath: '/build/sections'
-      preLoaderRoute: typeof BuildSectionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/build/review': {
-      id: '/build/review'
-      path: '/build/review'
-      fullPath: '/build/review'
-      preLoaderRoute: typeof BuildReviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/build/form': {
-      id: '/build/form'
-      path: '/build/form'
-      fullPath: '/build/form'
-      preLoaderRoute: typeof BuildFormRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/services': {
+      id: '/_authenticated/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof AuthenticatedServicesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
@@ -325,17 +302,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/build/sections': {
+      id: '/_authenticated/build/sections'
+      path: '/build/sections'
+      fullPath: '/build/sections'
+      preLoaderRoute: typeof AuthenticatedBuildSectionsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/build/review': {
+      id: '/_authenticated/build/review'
+      path: '/build/review'
+      fullPath: '/build/review'
+      preLoaderRoute: typeof AuthenticatedBuildReviewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/build/form': {
+      id: '/_authenticated/build/form'
+      path: '/build/form'
+      fullPath: '/build/form'
+      preLoaderRoute: typeof AuthenticatedBuildFormRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedServicesRoute: typeof AuthenticatedServicesRoute
+  AuthenticatedBuildFormRoute: typeof AuthenticatedBuildFormRoute
+  AuthenticatedBuildReviewRoute: typeof AuthenticatedBuildReviewRoute
+  AuthenticatedBuildSectionsRoute: typeof AuthenticatedBuildSectionsRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedServicesRoute: AuthenticatedServicesRoute,
+  AuthenticatedBuildFormRoute: AuthenticatedBuildFormRoute,
+  AuthenticatedBuildReviewRoute: AuthenticatedBuildReviewRoute,
+  AuthenticatedBuildSectionsRoute: AuthenticatedBuildSectionsRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -349,12 +355,8 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   DisclaimerRoute: DisclaimerRoute,
   PrivacyRoute: PrivacyRoute,
-  ServicesRoute: ServicesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
-  BuildFormRoute: BuildFormRoute,
-  BuildReviewRoute: BuildReviewRoute,
-  BuildSectionsRoute: BuildSectionsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

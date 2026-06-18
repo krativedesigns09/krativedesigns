@@ -9,7 +9,7 @@ import { useHydrated } from "@/hooks/use-hydrated";
 import { SECTIONS } from "@/lib/resume/types";
 import { adminConfig } from "@/lib/resume/admin-config";
 
-export const Route = createFileRoute("/build/review")({
+export const Route = createFileRoute("/_authenticated/build/review")({
   head: () => ({
     meta: [
       { title: "Review & download · Resume Builder Pro" },

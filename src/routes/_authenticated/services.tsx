@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { adminConfig } from "@/lib/resume/admin-config";
 
-export const Route = createFileRoute("/services")({
+export const Route = createFileRoute("/_authenticated/services")({
   head: () => ({
     meta: [
       { title: "Choose a service · Resume Builder Pro" },
