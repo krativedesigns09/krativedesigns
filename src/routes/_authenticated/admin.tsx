@@ -135,9 +135,14 @@ function AdminPage() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-6">
-        <Tabs defaultValue="overview">
+        <Tabs defaultValue="requests">
           <TabsList className="flex-wrap">
             <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="requests">
+              Payment Requests
+              {stats.pending > 0 && <Badge variant="destructive" className="ml-2 h-5 px-1.5">{stats.pending}</Badge>}
+            </TabsTrigger>
+            <TabsTrigger value="payment">Payment Settings</TabsTrigger>
             <TabsTrigger value="users">Users</TabsTrigger>
             <TabsTrigger value="brand">Branding</TabsTrigger>
             <TabsTrigger value="donation">Donation</TabsTrigger>
@@ -149,13 +154,58 @@ function AdminPage() {
           </TabsList>
 
           <TabsContent value="overview" className="pt-4">
-            <div className="grid gap-3 sm:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-5">
               <Stat label="Total Users" value={stats.users} />
               <Stat label="Resumes Created" value={stats.resumes} />
               <Stat label="Total Downloads" value={stats.downloads} />
               <Stat label="Admins" value={stats.admins} />
+              <Stat label="Pending Payments" value={stats.pending} />
             </div>
           </TabsContent>
+
+          <TabsContent value="requests" className="pt-4 space-y-3">
+            <div className="flex flex-wrap gap-2">
+              {(["pending", "approved", "rejected", "all"] as const).map((f) => (
+                <Button key={f} size="sm" variant={reqFilter === f ? "default" : "outline"} onClick={() => setReqFilter(f)}>
+                  {f}
+                </Button>
+              ))}
+            </div>
+            <Card><CardContent className="p-0">
+              <div className="divide-y">
+                {requests.map((r) => (
+                  <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 p-3 text-sm">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium">{r.full_name} <span className="text-xs text-muted-foreground">· {r.email}</span></p>
+                      <p className="text-xs text-muted-foreground">
+                        UTR: <code className="font-mono">{r.transaction_id}</code> · ₹{r.amount} · {new Date(r.created_at).toLocaleString()}
+                      </p>
+                      <p className="text-xs text-muted-foreground truncate">Resume: {r.resume_name || r.resume_id}</p>
+                    </div>
+                    <Badge variant={r.status === "approved" ? "default" : r.status === "rejected" ? "destructive" : "secondary"}>{r.status}</Badge>
+                    <Button size="sm" variant="outline" onClick={() => setViewing(r)}><Eye className="mr-1 h-3.5 w-3.5" />Review</Button>
+                  </div>
+                ))}
+                {requests.length === 0 && <p className="p-6 text-center text-sm text-muted-foreground">No requests.</p>}
+              </div>
+            </CardContent></Card>
+          </TabsContent>
+
+          <TabsContent value="payment" className="space-y-3 pt-4">
+            <Toggle label="Payment System (require payment before download)" value={settings.payment.enabled} onChange={(v) => update("payment", { ...settings.payment, enabled: v })} />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label>Amount</Label>
+                <Input type="number" value={settings.payment.amount} onChange={(e) => update("payment", { ...settings.payment, amount: Number(e.target.value) })} />
+              </div>
+              <Field label="Currency" value={settings.payment.currency} onChange={(v) => update("payment", { ...settings.payment, currency: v })} />
+            </div>
+            <Field label="UPI ID" value={settings.payment.upiId} onChange={(v) => update("payment", { ...settings.payment, upiId: v })} placeholder="yourname@upi" />
+            <Field label="QR code image URL" value={settings.payment.qrImageUrl} onChange={(v) => update("payment", { ...settings.payment, qrImageUrl: v })} />
+            <FieldArea label="Payment instructions" value={settings.payment.instructions} onChange={(v) => update("payment", { ...settings.payment, instructions: v })} rows={4} />
+            <FieldArea label="Help contact note" value={settings.payment.contactNote} onChange={(v) => update("payment", { ...settings.payment, contactNote: v })} rows={2} />
+          </TabsContent>
+
 
           <TabsContent value="users" className="pt-4">
             <Card><CardContent className="p-0">
