@@ -13,14 +13,32 @@ import { useAuth } from "@/lib/auth-context";
 import { useSiteSettings } from "@/components/SiteSettingsProvider";
 import { defaultSettings, type SiteSettings } from "@/lib/site-settings";
 import { toast } from "sonner";
-import { ArrowLeft, Save, Loader2 } from "lucide-react";
+import { ArrowLeft, Save, Loader2, CheckCircle2, XCircle, Eye } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [{ title: "Admin — Resume Builder Pro" }, { name: "robots", content: "noindex" }] }),
   component: AdminPage,
 });
 
-interface Stats { users: number; resumes: number; downloads: number; admins: number }
+interface Stats { users: number; resumes: number; downloads: number; admins: number; pending: number }
+
+interface PaymentReq {
+  id: string;
+  user_id: string;
+  resume_id: string | null;
+  resume_name: string | null;
+  full_name: string;
+  email: string;
+  transaction_id: string;
+  upi_id: string | null;
+  amount: number;
+  screenshot_url: string | null;
+  status: string;
+  reject_reason: string | null;
+  created_at: string;
+}
 
 function AdminPage() {
   const { isAdmin, loading: authLoading, user } = useAuth();
@@ -28,8 +46,13 @@ function AdminPage() {
   const navigate = useNavigate();
   const [settings, setSettings] = useState<SiteSettings>(defaultSettings);
   const [saving, setSaving] = useState(false);
-  const [stats, setStats] = useState<Stats>({ users: 0, resumes: 0, downloads: 0, admins: 0 });
+  const [stats, setStats] = useState<Stats>({ users: 0, resumes: 0, downloads: 0, admins: 0, pending: 0 });
   const [usersList, setUsersList] = useState<Array<{ id: string; email: string; full_name: string; created_at: string }>>([]);
+  const [requests, setRequests] = useState<PaymentReq[]>([]);
+  const [reqFilter, setReqFilter] = useState<"pending" | "approved" | "rejected" | "all">("pending");
+  const [viewing, setViewing] = useState<PaymentReq | null>(null);
+  const [rejectReason, setRejectReason] = useState("");
+  const [acting, setActing] = useState(false);
 
   useEffect(() => { setSettings(live); }, [live]);
 
