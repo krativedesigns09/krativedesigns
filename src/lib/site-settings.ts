@@ -1,5 +1,14 @@
 export interface SiteSettings {
   brand: { name: string; tagline: string };
+  payment: {
+    enabled: boolean;
+    amount: number;
+    currency: string;
+    upiId: string;
+    qrImageUrl: string;
+    instructions: string;
+    contactNote: string;
+  };
   donation: {
     enabled: boolean;
     title: string;
@@ -35,6 +44,16 @@ export interface SiteSettings {
 
 export const defaultSettings: SiteSettings = {
   brand: { name: "Resume Builder Pro", tagline: "Build an ATS-friendly resume in minutes." },
+  payment: {
+    enabled: false,
+    amount: 49,
+    currency: "INR",
+    upiId: "",
+    qrImageUrl: "",
+    instructions:
+      "Pay the amount shown above using any UPI app (PhonePe, Google Pay, Paytm, BHIM). After paying, click \"I Have Made Payment\" and submit your Transaction ID (UTR) for verification.",
+    contactNote: "Need help? Reach out on Instagram @krative_designs09 with your email, resume name and Transaction ID.",
+  },
   donation: {
     enabled: true,
     title: "Enjoying the tool?",
@@ -47,7 +66,7 @@ export const defaultSettings: SiteSettings = {
     frequency: "always",
   },
   ads: {
-    publisherId: "",
+    publisherId: "ca-pub-2486019032025370",
     autoAdsCode: "",
     homepageEnabled: false,
     resumeEnabled: false,
@@ -58,12 +77,12 @@ export const defaultSettings: SiteSettings = {
   seo: {
     title: "Resume Builder Pro — ATS-friendly resumes in minutes",
     description: "Generate a clean ATS-friendly resume tailored to you.",
-    keywords: "resume builder, ATS resume, cv builder, free resume",
+    keywords: "resume builder, ATS resume, cv builder",
   },
   analytics: { googleAnalyticsId: "" },
   features: { resumeHistory: true, autoSave: true, feedback: true },
   content: {
-    about: "We help job seekers create clean, ATS-friendly resumes — for free.",
+    about: "We help job seekers create clean, ATS-friendly resumes.",
     privacy: "We respect your privacy. Your resume data is stored securely in your account.",
     terms: "By using this service you agree to use it responsibly.",
     disclaimer: "Information provided is for general purposes. We do not guarantee employment.",
