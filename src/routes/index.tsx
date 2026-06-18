@@ -78,7 +78,7 @@ function Hero() {
           <Button asChild size="lg" className="rounded-full px-6">
             <Link to="/services">Start building <ArrowRight className="ml-2 h-4 w-4" /></Link>
           </Button>
-          <p className="text-xs text-muted-foreground">No sign-up · Saves automatically</p>
+          <p className="text-xs text-muted-foreground">Secure account · Sign in required</p>
         </div>
       </motion.div>
     </section>

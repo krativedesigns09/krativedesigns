@@ -80,8 +80,7 @@ export function DownloadButtons() {
         const { exportDocx } = await import("@/lib/resume/docx-export");
         await exportDocx(data, selectedSections);
       }
-      const id = await saveToCloud();
-      if (id) await supabase.rpc("noop").then(() => null).catch(() => null);
+      await saveToCloud();
       toast.success(`${kind.toUpperCase()} downloaded`);
       if (settings.donation.enabled) setDonationOpen(true);
     } catch (e) {
