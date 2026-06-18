@@ -60,21 +60,45 @@ function AdminPage() {
     if (!authLoading && !isAdmin) navigate({ to: "/dashboard" });
   }, [isAdmin, authLoading, navigate]);
 
+  const loadRequests = async () => {
+    let q = supabase.from("payment_requests").select("*").order("created_at", { ascending: false });
+    if (reqFilter !== "all") q = q.eq("status", reqFilter);
+    const { data } = await q;
+    setRequests((data ?? []) as PaymentReq[]);
+  };
+
   useEffect(() => {
     if (!isAdmin) return;
     (async () => {
-      const [{ count: u }, { count: r }, { data: dl }, { count: a }, { data: ul }] = await Promise.all([
+      const [{ count: u }, { count: r }, { data: dl }, { count: a }, { data: ul }, { count: p }] = await Promise.all([
         supabase.from("profiles").select("*", { count: "exact", head: true }),
         supabase.from("resumes").select("*", { count: "exact", head: true }),
         supabase.from("resumes").select("download_count"),
         supabase.from("user_roles").select("*", { count: "exact", head: true }).eq("role", "admin"),
         supabase.from("profiles").select("id,email,full_name,created_at").order("created_at", { ascending: false }).limit(50),
+        supabase.from("payment_requests").select("*", { count: "exact", head: true }).eq("status", "pending"),
       ]);
       const downloads = (dl ?? []).reduce((s, x: { download_count: number }) => s + (x.download_count || 0), 0);
-      setStats({ users: u ?? 0, resumes: r ?? 0, downloads, admins: a ?? 0 });
+      setStats({ users: u ?? 0, resumes: r ?? 0, downloads, admins: a ?? 0, pending: p ?? 0 });
       setUsersList((ul ?? []) as never);
     })();
-  }, [isAdmin]);
+    loadRequests();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdmin, reqFilter]);
+
+  const decide = async (id: string, status: "approved" | "rejected", reason?: string) => {
+    setActing(true);
+    const { error } = await supabase
+      .from("payment_requests")
+      .update({ status, reject_reason: reason ?? null, reviewed_by: user?.id, reviewed_at: new Date().toISOString() })
+      .eq("id", id);
+    setActing(false);
+    if (error) return toast.error(error.message);
+    toast.success(`Request ${status}`);
+    setViewing(null);
+    setRejectReason("");
+    loadRequests();
+  };
 
   const save = async () => {
     setSaving(true);
