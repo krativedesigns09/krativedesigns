@@ -277,6 +277,59 @@ function AdminPage() {
           </TabsContent>
         </Tabs>
       </main>
+
+      <Dialog open={!!viewing} onOpenChange={(v) => { if (!v) { setViewing(null); setRejectReason(""); } }}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Payment Request</DialogTitle>
+            <DialogDescription>Verify the transaction before approving.</DialogDescription>
+          </DialogHeader>
+          {viewing && (
+            <div className="space-y-2 text-sm">
+              <Row k="Name" v={viewing.full_name} />
+              <Row k="Email" v={viewing.email} />
+              <Row k="Transaction ID" v={viewing.transaction_id} mono />
+              <Row k="UPI" v={viewing.upi_id ?? "—"} />
+              <Row k="Amount" v={`${viewing.amount}`} />
+              <Row k="Resume" v={viewing.resume_name || viewing.resume_id || "—"} />
+              <Row k="Submitted" v={new Date(viewing.created_at).toLocaleString()} />
+              <Row k="Status" v={viewing.status} />
+              {viewing.screenshot_url && (
+                <a href={viewing.screenshot_url} target="_blank" rel="noreferrer">
+                  <img src={viewing.screenshot_url} alt="Screenshot" className="mt-2 max-h-64 rounded border object-contain" />
+                </a>
+              )}
+              {viewing.status === "pending" && (
+                <div className="pt-2">
+                  <Label>Rejection reason (only if rejecting)</Label>
+                  <Textarea value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} rows={2} placeholder="e.g. Invalid UTR" />
+                </div>
+              )}
+            </div>
+          )}
+          <DialogFooter>
+            {viewing?.status === "pending" && (
+              <>
+                <Button variant="destructive" disabled={acting} onClick={() => decide(viewing!.id, "rejected", rejectReason || "Not specified")}>
+                  <XCircle className="mr-1 h-4 w-4" />Reject
+                </Button>
+                <Button disabled={acting} onClick={() => decide(viewing!.id, "approved")}>
+                  <CheckCircle2 className="mr-1 h-4 w-4" />Approve
+                </Button>
+              </>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function Row({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
+  return (
+    <div className="flex justify-between gap-3 border-b py-1">
+      <span className="text-muted-foreground">{k}</span>
+      <span className={mono ? "font-mono text-xs" : ""}>{v}</span>
     </div>
   );
 }
