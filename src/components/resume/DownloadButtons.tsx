@@ -10,7 +10,7 @@ import { Download, FileText, Loader2, Lock, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 
 export function DownloadButtons() {
-  const { data, selectedSections, currentResumeId, currentResumeName, setCurrentResume } = useResumeStore();
+  const { data, selectedSections, templateId, currentResumeId, currentResumeName, setCurrentResume } = useResumeStore();
   const { user } = useAuth();
   const { settings } = useSiteSettings();
   const navigate = useNavigate();
@@ -45,9 +45,15 @@ export function DownloadButtons() {
       name: currentResumeName || data.personal.fullName || "Untitled Resume",
       data: data as never,
       selected_sections: selectedSections as never,
+      template_id: templateId,
     };
     if (currentResumeId) {
-      await supabase.from("resumes").update({ name: payload.name, data: payload.data, selected_sections: payload.selected_sections }).eq("id", currentResumeId);
+      await supabase.from("resumes").update({
+        name: payload.name,
+        data: payload.data,
+        selected_sections: payload.selected_sections,
+        template_id: templateId,
+      }).eq("id", currentResumeId);
       return currentResumeId;
     }
     const { data: ins } = await supabase.from("resumes").insert(payload).select("id,name").maybeSingle();
@@ -74,7 +80,7 @@ export function DownloadButtons() {
         const { pdf } = await import("@react-pdf/renderer");
         const { ResumePdf } = await import("@/components/resume/ResumePdf");
         const { saveAs } = await import("file-saver");
-        const blob = await pdf(<ResumePdf data={data} selectedSections={selectedSections} />).toBlob();
+        const blob = await pdf(<ResumePdf data={data} selectedSections={selectedSections} templateId={templateId} />).toBlob();
         saveAs(blob, `${(data.personal.fullName || "resume").replace(/\s+/g, "_")}.pdf`);
       } else {
         const { exportDocx } = await import("@/lib/resume/docx-export");
