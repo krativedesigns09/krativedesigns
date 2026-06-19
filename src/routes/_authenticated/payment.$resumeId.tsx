@@ -1,17 +1,16 @@
 import { createFileRoute, Link, useNavigate, useParams } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { useSiteSettings } from "@/components/SiteSettingsProvider";
-import { ArrowLeft, CheckCircle2, Copy, HelpCircle, Loader2, ShieldCheck, Upload } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Copy, ImagePlus, Loader2, ShieldCheck, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/payment/$resumeId")({
@@ -38,13 +37,17 @@ function PaymentGate() {
   const [existing, setExisting] = useState<PaymentRow | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [helpOpen, setHelpOpen] = useState(false);
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState(user?.email ?? "");
+  const [phone, setPhone] = useState("");
   const [utr, setUtr] = useState("");
   const [upiId, setUpiId] = useState("");
-  const [screenshot, setScreenshot] = useState<string>("");
+  const [notes, setNotes] = useState("");
+  const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
+  const [screenshotPreview, setScreenshotPreview] = useState<string>("");
+  const [dragActive, setDragActive] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     (async () => {
@@ -77,36 +80,59 @@ function PaymentGate() {
     toast.success("UPI ID copied");
   };
 
-  const onScreenshot = async (file: File | null) => {
+  const handleFile = (file: File | null) => {
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) return toast.error("Max 2MB");
+    if (file.size > 5 * 1024 * 1024) return toast.error("Max 5MB");
+    if (!file.type.startsWith("image/")) return toast.error("Image files only");
+    setScreenshotFile(file);
     const reader = new FileReader();
-    reader.onload = () => setScreenshot(String(reader.result));
+    reader.onload = () => setScreenshotPreview(String(reader.result));
     reader.readAsDataURL(file);
   };
 
+  const onDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragActive(false);
+    handleFile(e.dataTransfer.files?.[0] ?? null);
+  };
+
+  const canSubmit = fullName.trim() && upiId.trim() && screenshotFile;
+
   const submit = async () => {
     if (!user) return;
-    if (!fullName.trim() || !email.trim() || !utr.trim()) {
-      return toast.error("Please fill required fields");
-    }
+    if (!canSubmit) return toast.error("Please fill required fields (Name, UPI ID, Screenshot)");
     setSubmitting(true);
-    const { error } = await supabase.from("payment_requests").insert({
-      user_id: user.id,
-      resume_id: resumeId,
-      resume_name: resumeName,
-      full_name: fullName.trim(),
-      email: email.trim(),
-      transaction_id: utr.trim(),
-      upi_id: upiId.trim() || null,
-      amount: p.amount,
-      screenshot_url: screenshot || null,
-      status: "pending",
-    });
-    setSubmitting(false);
-    if (error) return toast.error(error.message);
-    toast.success("Verification request submitted");
-    navigate({ to: "/dashboard" });
+    try {
+      // Upload to storage
+      const ext = screenshotFile!.name.split(".").pop()?.toLowerCase() || "png";
+      const path = `screenshots/${user.id}/${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("payment-assets").upload(path, screenshotFile!, { upsert: false });
+      if (upErr) throw upErr;
+      const { data: signed } = await supabase.storage.from("payment-assets").createSignedUrl(path, 60 * 60 * 24 * 365);
+
+      const { error } = await supabase.from("payment_requests").insert({
+        user_id: user.id,
+        resume_id: resumeId,
+        resume_name: resumeName,
+        full_name: fullName.trim(),
+        email: email.trim() || user.email || "",
+        phone: phone.trim() || null,
+        transaction_id: utr.trim() || null,
+        upi_id: upiId.trim(),
+        notes: notes.trim() || null,
+        amount: p.amount,
+        screenshot_url: signed?.signedUrl ?? path,
+        status: "pending",
+      });
+      if (error) throw error;
+      toast.success("Verification request submitted");
+      navigate({ to: "/dashboard" });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Submission failed";
+      toast.error(msg);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (loading) return <div className="grid min-h-dvh place-items-center text-muted-foreground">Loading…</div>;
@@ -135,7 +161,7 @@ function PaymentGate() {
               <Loader2 className="mt-0.5 h-5 w-5 animate-spin text-amber-600" />
               <div>
                 <p className="font-medium">Verification in progress</p>
-                <p className="text-sm text-muted-foreground">We received your details on {new Date(existing.created_at).toLocaleString()}. Typical verification time is within 24 hours.</p>
+                <p className="text-sm text-muted-foreground">Submitted {new Date(existing.created_at).toLocaleString()}. Verified within 24 hours.</p>
               </div>
             </CardContent>
           </Card>
@@ -177,7 +203,7 @@ function PaymentGate() {
                 </div>
               )}
               {p.upiId && (
-                <div className="flex items-center gap-2 rounded-lg border bg-muted/30 p-2">
+                <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/30 p-2">
                   <code className="flex-1 px-2 text-sm">{p.upiId}</code>
                   <Button size="sm" variant="ghost" onClick={copyUpi}><Copy className="h-4 w-4" /></Button>
                   {upiLink && (
@@ -199,72 +225,61 @@ function PaymentGate() {
             <CardContent className="space-y-3">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div><Label>Full name *</Label><Input value={fullName} onChange={(e) => setFullName(e.target.value)} /></div>
-                <div><Label>Email *</Label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+                <div><Label>UPI ID used *</Label><Input value={upiId} onChange={(e) => setUpiId(e.target.value)} placeholder="yourname@upi" /></div>
               </div>
-              <div><Label>Resume ID</Label><Input value={resumeId} readOnly className="font-mono text-xs" /></div>
-              <div><Label>Transaction ID (UTR) *</Label><Input value={utr} onChange={(e) => setUtr(e.target.value)} placeholder="e.g. 412345678901" /></div>
-              <div><Label>UPI ID used for payment</Label><Input value={upiId} onChange={(e) => setUpiId(e.target.value)} placeholder="yourname@upi" /></div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div><Label>Email</Label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="optional" /></div>
+                <div><Label>Phone</Label><Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="optional" /></div>
+              </div>
+              <div><Label>Transaction ID (UTR)</Label><Input value={utr} onChange={(e) => setUtr(e.target.value)} placeholder="optional — e.g. 412345678901" /></div>
+
               <div>
-                <Label className="flex items-center gap-2"><Upload className="h-4 w-4" /> Screenshot (optional, max 2MB)</Label>
-                <Input type="file" accept="image/*" onChange={(e) => onScreenshot(e.target.files?.[0] ?? null)} />
-                {screenshot && <img src={screenshot} alt="preview" className="mt-2 h-24 rounded border object-contain" />}
+                <Label className="flex items-center gap-2"><Upload className="h-4 w-4" /> Payment Screenshot *</Label>
+                <div
+                  onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
+                  onDragLeave={() => setDragActive(false)}
+                  onDrop={onDrop}
+                  onClick={() => fileInputRef.current?.click()}
+                  className={`mt-1 cursor-pointer rounded-lg border-2 border-dashed p-6 text-center transition ${dragActive ? "border-primary bg-primary/5" : "border-muted-foreground/30 hover:border-primary/50"}`}
+                >
+                  {screenshotPreview ? (
+                    <div className="relative inline-block">
+                      <img src={screenshotPreview} alt="Preview" className="max-h-48 rounded border object-contain" />
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); setScreenshotFile(null); setScreenshotPreview(""); }}
+                        className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-destructive text-destructive-foreground shadow"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                      <ImagePlus className="h-8 w-8" />
+                      <p className="text-sm font-medium">Drag & drop or click to upload</p>
+                      <p className="text-xs">PNG, JPG · max 5MB</p>
+                    </div>
+                  )}
+                </div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => handleFile(e.target.files?.[0] ?? null)}
+                />
               </div>
-              <Button className="w-full" onClick={submit} disabled={submitting}>
+
+              <div><Label>Notes (optional)</Label><Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Anything else we should know?" /></div>
+
+              <Button className="w-full" onClick={submit} disabled={submitting || !canSubmit}>
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Submit Verification Request
               </Button>
-              <button type="button" onClick={() => setHelpOpen(true)} className="flex w-full items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-                <HelpCircle className="h-3.5 w-3.5" /> Need help finding your payment details? Click here
-              </button>
             </CardContent>
           </Card>
         )}
-
-        <Card className="bg-muted/30">
-          <CardContent className="p-4 text-xs text-muted-foreground">
-            <p className="font-medium text-foreground">User Flow</p>
-            <ol className="mt-1 list-decimal pl-4 space-y-0.5">
-              <li>Create Resume ✔</li>
-              <li>Review Resume ✔</li>
-              <li>Make Payment via UPI</li>
-              <li>Submit Payment Details</li>
-              <li>Wait for Verification (max 24 hours)</li>
-              <li>Download Unlocks Automatically</li>
-            </ol>
-          </CardContent>
-        </Card>
       </main>
-
-      <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>How to Submit Payment Details</DialogTitle>
-            <DialogDescription>Provide the details exactly as they appear in your payment app.</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3 text-sm">
-            <div>
-              <p className="font-semibold">1. Transaction ID (UTR) — Required</p>
-              <p className="text-muted-foreground">Open your payment app (Paytm, PhonePe, Google Pay, BHIM), open the transaction, and look for <em>UTR Number / Transaction ID / Reference Number</em>. Copy it exactly.</p>
-            </div>
-            <div>
-              <p className="font-semibold">2. UPI ID Used — Required</p>
-              <p className="text-muted-foreground">Enter the UPI ID you paid from (e.g. yourname@paytm, mobile@ptyes, 9876543210@ybl). This helps verify the payment source.</p>
-            </div>
-            <div>
-              <p className="font-semibold">3. Screenshot — Optional but recommended</p>
-              <p className="text-muted-foreground">Upload a clear screenshot showing amount, transaction ID and payment status.</p>
-            </div>
-            <div>
-              <p className="font-semibold">Verification time</p>
-              <p className="text-muted-foreground">Manually verified within 24 hours.</p>
-            </div>
-            <div>
-              <p className="font-semibold">Need help?</p>
-              <p className="text-muted-foreground">{p.contactNote}</p>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
