@@ -21,6 +21,8 @@ export type Database = {
           email: string
           full_name: string
           id: string
+          notes: string | null
+          phone: string | null
           reject_reason: string | null
           resume_id: string | null
           resume_name: string | null
@@ -28,7 +30,7 @@ export type Database = {
           reviewed_by: string | null
           screenshot_url: string | null
           status: string
-          transaction_id: string
+          transaction_id: string | null
           updated_at: string
           upi_id: string | null
           user_id: string
@@ -39,6 +41,8 @@ export type Database = {
           email: string
           full_name: string
           id?: string
+          notes?: string | null
+          phone?: string | null
           reject_reason?: string | null
           resume_id?: string | null
           resume_name?: string | null
@@ -46,7 +50,7 @@ export type Database = {
           reviewed_by?: string | null
           screenshot_url?: string | null
           status?: string
-          transaction_id: string
+          transaction_id?: string | null
           updated_at?: string
           upi_id?: string | null
           user_id: string
@@ -57,6 +61,8 @@ export type Database = {
           email?: string
           full_name?: string
           id?: string
+          notes?: string | null
+          phone?: string | null
           reject_reason?: string | null
           resume_id?: string | null
           resume_name?: string | null
@@ -64,7 +70,7 @@ export type Database = {
           reviewed_by?: string | null
           screenshot_url?: string | null
           status?: string
-          transaction_id?: string
+          transaction_id?: string | null
           updated_at?: string
           upi_id?: string | null
           user_id?: string
@@ -114,6 +120,7 @@ export type Database = {
           id: string
           name: string
           selected_sections: Json
+          template_id: string
           updated_at: string
           user_id: string
         }
@@ -124,6 +131,7 @@ export type Database = {
           id?: string
           name?: string
           selected_sections?: Json
+          template_id?: string
           updated_at?: string
           user_id: string
         }
@@ -134,6 +142,7 @@ export type Database = {
           id?: string
           name?: string
           selected_sections?: Json
+          template_id?: string
           updated_at?: string
           user_id?: string
         }
