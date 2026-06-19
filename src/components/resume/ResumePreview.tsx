@@ -1,10 +1,13 @@
 import type { ResumeData, SectionKey } from "@/lib/resume/types";
 import { formatDateRange, visibleSections } from "@/lib/resume/helpers";
-import { defaultTemplate } from "@/lib/resume/template-config";
+import { getTemplate, type ResumeTemplate } from "@/lib/resume/template-config";
 
 interface Props {
   data: ResumeData;
   selectedSections: SectionKey[];
+  templateId?: string;
+  /** When true, applies a scale wrapper for thumbnails. */
+  thumbnail?: boolean;
 }
 
 const sectionTitleMap: Record<SectionKey, string> = {
@@ -23,44 +26,30 @@ const sectionTitleMap: Record<SectionKey, string> = {
   social: "Links",
 };
 
-export function ResumePreview({ data, selectedSections }: Props) {
-  const tpl = defaultTemplate;
+export function ResumePreview({ data, selectedSections, templateId, thumbnail }: Props) {
+  const tpl = getTemplate(templateId);
   const sections = visibleSections(selectedSections, data).filter((s) => s !== "personal");
   const hasPersonal = !!data.personal.fullName.trim();
 
-  return (
+  const body = (
     <div
-      id="resume-preview-root"
-      className="mx-auto bg-white text-neutral-900 shadow-sm"
+      id={thumbnail ? undefined : "resume-preview-root"}
+      className="mx-auto shadow-sm"
       style={{
         width: "100%",
         maxWidth: 780,
-        padding: `${tpl.margins.top}px ${tpl.margins.right}px ${tpl.margins.bottom}px ${tpl.margins.left}px`,
-        fontFamily: "Helvetica, Arial, sans-serif",
+        background: tpl.background,
+        color: tpl.text,
+        padding: "36px 40px",
+        fontFamily:
+          tpl.style === "ats-classic"
+            ? "Georgia, 'Times New Roman', serif"
+            : "Helvetica, Arial, sans-serif",
         fontSize: tpl.font.sizeBase + 1,
-        lineHeight: tpl.spacing.lineHeight,
+        lineHeight: 1.45,
       }}
     >
-      {hasPersonal && (
-        <header>
-          <h1
-            style={{
-              fontSize: tpl.font.sizeName + 4,
-              fontWeight: 700,
-              margin: 0,
-              letterSpacing: 0.5,
-            }}
-          >
-            {data.personal.fullName}
-          </h1>
-          {data.personal.title && (
-            <p style={{ margin: "4px 0 6px", color: tpl.color.muted }}>{data.personal.title}</p>
-          )}
-          <ContactLine personal={data.personal} />
-          <Divider tpl={tpl} />
-        </header>
-      )}
-
+      {hasPersonal && <Header data={data} tpl={tpl} />}
       {sections.map((key) => (
         <Section key={key} title={sectionTitleMap[key]} tpl={tpl}>
           {renderSection(key, data)}
@@ -68,46 +57,161 @@ export function ResumePreview({ data, selectedSections }: Props) {
       ))}
     </div>
   );
-}
 
-function ContactLine({ personal }: { personal: ResumeData["personal"] }) {
-  const items = [personal.email, personal.phone, personal.address, personal.linkedin, personal.github, personal.portfolio].filter(Boolean);
-  if (!items.length) return null;
+  if (!thumbnail) return body;
+  // Scaled-down for thumbnail cards (~1/3)
   return (
-    <p style={{ margin: "4px 0 0", color: "#374151", fontSize: 11 }}>
-      {items.join("  •  ")}
-    </p>
-  );
-}
-
-function Divider({ tpl }: { tpl: typeof defaultTemplate }) {
-  return (
-    <hr
-      style={{
-        border: 0,
-        borderTop: `${tpl.divider.thickness}px solid ${tpl.divider.color}`,
-        margin: `${tpl.spacing.section}px 0`,
-      }}
-    />
-  );
-}
-
-function Section({ title, tpl, children }: { title: string; tpl: typeof defaultTemplate; children: React.ReactNode }) {
-  return (
-    <section style={{ marginBottom: tpl.spacing.section }}>
-      <h2
+    <div className="relative overflow-hidden rounded-md border bg-white" style={{ aspectRatio: "210/297" }}>
+      <div
         style={{
-          fontSize: tpl.font.sizeHeading + 1,
-          fontWeight: 700,
-          margin: `0 0 6px`,
-          textTransform: tpl.sectionTitle.uppercase ? "uppercase" : "none",
-          letterSpacing: tpl.sectionTitle.letterSpacing,
-          borderBottom: `${tpl.divider.thickness}px solid ${tpl.divider.color}`,
-          paddingBottom: 3,
+          transform: "scale(0.32)",
+          transformOrigin: "top left",
+          width: "312.5%",
+          height: "312.5%",
+          pointerEvents: "none",
         }}
       >
-        {title}
-      </h2>
+        {body}
+      </div>
+    </div>
+  );
+}
+
+function Header({ data, tpl }: { data: ResumeData; tpl: ResumeTemplate }) {
+  const p = data.personal;
+  const contact = [p.email, p.phone, p.address, p.linkedin, p.github, p.portfolio].filter(Boolean);
+  const photo = tpl.supportsPhoto && p.photo ? p.photo : null;
+
+  if (tpl.style === "executive") {
+    return (
+      <header
+        style={{
+          display: "flex",
+          gap: 18,
+          alignItems: "center",
+          background: "#ffffff",
+          padding: 18,
+          borderRadius: 8,
+          borderLeft: `6px solid ${tpl.accent}`,
+          marginBottom: 18,
+        }}
+      >
+        {photo && (
+          <img
+            src={photo}
+            alt=""
+            style={{
+              width: 84,
+              height: 84,
+              borderRadius: "50%",
+              objectFit: "cover",
+              border: `3px solid ${tpl.accent}`,
+              flexShrink: 0,
+            }}
+          />
+        )}
+        <div style={{ minWidth: 0 }}>
+          <h1 style={{ margin: 0, fontSize: tpl.font.sizeName + 4, fontWeight: 800, color: tpl.accent, letterSpacing: 0.5 }}>
+            {p.fullName}
+          </h1>
+          {p.title && <p style={{ margin: "2px 0 6px", color: tpl.mutedText, fontWeight: 600 }}>{p.title}</p>}
+          {!!contact.length && (
+            <p style={{ margin: 0, color: tpl.mutedText, fontSize: 11 }}>{contact.join("  •  ")}</p>
+          )}
+        </div>
+      </header>
+    );
+  }
+
+  if (tpl.style === "minimal") {
+    return (
+      <header style={{ display: "flex", gap: 16, alignItems: "center", marginBottom: 18 }}>
+        {photo && (
+          <img
+            src={photo}
+            alt=""
+            style={{ width: 80, height: 80, borderRadius: 6, objectFit: "cover", flexShrink: 0 }}
+          />
+        )}
+        <div style={{ minWidth: 0 }}>
+          <h1 style={{ margin: 0, fontSize: tpl.font.sizeName + 4, fontWeight: 700, letterSpacing: 1 }}>
+            {p.fullName}
+          </h1>
+          {p.title && <p style={{ margin: "2px 0 6px", color: tpl.mutedText, fontWeight: 300 }}>{p.title}</p>}
+          {!!contact.length && (
+            <p style={{ margin: 0, color: tpl.mutedText, fontSize: 11 }}>{contact.join("   ·   ")}</p>
+          )}
+        </div>
+      </header>
+    );
+  }
+
+  // ats-banner & ats-classic: text-only header
+  return (
+    <header style={{ marginBottom: 14, textAlign: tpl.style === "ats-classic" ? "center" : "left" }}>
+      <h1
+        style={{
+          margin: 0,
+          fontSize: tpl.font.sizeName + 6,
+          fontWeight: 800,
+          letterSpacing: 1,
+          textTransform: "uppercase",
+        }}
+      >
+        {p.fullName}
+      </h1>
+      {p.title && (
+        <p
+          style={{
+            margin: "2px 0 4px",
+            color: tpl.mutedText,
+            fontWeight: 600,
+            textTransform: tpl.style === "ats-banner" ? "uppercase" : "none",
+            letterSpacing: 0.5,
+          }}
+        >
+          {p.title}
+        </p>
+      )}
+      {!!contact.length && (
+        <p style={{ margin: 0, color: tpl.mutedText, fontSize: 11 }}>{contact.join(" | ")}</p>
+      )}
+      <hr style={{ border: 0, borderTop: `1.5px solid ${tpl.divider}`, marginTop: 8 }} />
+    </header>
+  );
+}
+
+function Section({ title, tpl, children }: { title: string; tpl: ResumeTemplate; children: React.ReactNode }) {
+  const headingStyle: React.CSSProperties = {
+    fontSize: tpl.font.sizeHeading + 1,
+    fontWeight: 700,
+    margin: "0 0 8px",
+    textTransform: tpl.uppercaseHeadings ? "uppercase" : "none",
+    letterSpacing: 1,
+    color: tpl.accent,
+  };
+
+  if (tpl.style === "executive") {
+    headingStyle.borderBottom = `2px solid ${tpl.accent}`;
+    headingStyle.paddingBottom = 3;
+  } else if (tpl.style === "minimal") {
+    headingStyle.borderBottom = `1px solid ${tpl.divider}`;
+    headingStyle.paddingBottom = 4;
+    headingStyle.color = tpl.text;
+  } else if (tpl.style === "ats-banner") {
+    headingStyle.background = tpl.accent;
+    headingStyle.color = "#ffffff";
+    headingStyle.padding = "4px 8px";
+  } else {
+    // ats-classic
+    headingStyle.borderBottom = `1px solid ${tpl.divider}`;
+    headingStyle.paddingBottom = 2;
+    headingStyle.color = tpl.text;
+  }
+
+  return (
+    <section style={{ marginBottom: 14 }}>
+      <h2 style={headingStyle}>{title}</h2>
       {children}
     </section>
   );
@@ -224,9 +328,7 @@ function renderSection(key: SectionKey, data: ResumeData) {
       return (
         <ul style={{ margin: 0, paddingLeft: 16 }}>
           {data.social.map((s) => (
-            <li key={s.id}>
-              {s.label}: {s.url}
-            </li>
+            <li key={s.id}>{s.label}: {s.url}</li>
           ))}
         </ul>
       );
