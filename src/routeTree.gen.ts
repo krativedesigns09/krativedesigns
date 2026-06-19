@@ -22,6 +22,7 @@ import { Route as AuthenticatedServicesRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedPaymentResumeIdRouteImport } from './routes/_authenticated/payment.$resumeId'
+import { Route as AuthenticatedBuildTemplateRouteImport } from './routes/_authenticated/build.template'
 import { Route as AuthenticatedBuildSectionsRouteImport } from './routes/_authenticated/build.sections'
 import { Route as AuthenticatedBuildReviewRouteImport } from './routes/_authenticated/build.review'
 import { Route as AuthenticatedBuildFormRouteImport } from './routes/_authenticated/build.form'
@@ -91,6 +92,12 @@ const AuthenticatedPaymentResumeIdRoute =
     path: '/payment/$resumeId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedBuildTemplateRoute =
+  AuthenticatedBuildTemplateRouteImport.update({
+    id: '/build/template',
+    path: '/build/template',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedBuildSectionsRoute =
   AuthenticatedBuildSectionsRouteImport.update({
     id: '/build/sections',
@@ -124,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/build/form': typeof AuthenticatedBuildFormRoute
   '/build/review': typeof AuthenticatedBuildReviewRoute
   '/build/sections': typeof AuthenticatedBuildSectionsRoute
+  '/build/template': typeof AuthenticatedBuildTemplateRoute
   '/payment/$resumeId': typeof AuthenticatedPaymentResumeIdRoute
 }
 export interface FileRoutesByTo {
@@ -141,6 +149,7 @@ export interface FileRoutesByTo {
   '/build/form': typeof AuthenticatedBuildFormRoute
   '/build/review': typeof AuthenticatedBuildReviewRoute
   '/build/sections': typeof AuthenticatedBuildSectionsRoute
+  '/build/template': typeof AuthenticatedBuildTemplateRoute
   '/payment/$resumeId': typeof AuthenticatedPaymentResumeIdRoute
 }
 export interface FileRoutesById {
@@ -160,6 +169,7 @@ export interface FileRoutesById {
   '/_authenticated/build/form': typeof AuthenticatedBuildFormRoute
   '/_authenticated/build/review': typeof AuthenticatedBuildReviewRoute
   '/_authenticated/build/sections': typeof AuthenticatedBuildSectionsRoute
+  '/_authenticated/build/template': typeof AuthenticatedBuildTemplateRoute
   '/_authenticated/payment/$resumeId': typeof AuthenticatedPaymentResumeIdRoute
 }
 export interface FileRouteTypes {
@@ -179,6 +189,7 @@ export interface FileRouteTypes {
     | '/build/form'
     | '/build/review'
     | '/build/sections'
+    | '/build/template'
     | '/payment/$resumeId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -196,6 +207,7 @@ export interface FileRouteTypes {
     | '/build/form'
     | '/build/review'
     | '/build/sections'
+    | '/build/template'
     | '/payment/$resumeId'
   id:
     | '__root__'
@@ -214,6 +226,7 @@ export interface FileRouteTypes {
     | '/_authenticated/build/form'
     | '/_authenticated/build/review'
     | '/_authenticated/build/sections'
+    | '/_authenticated/build/template'
     | '/_authenticated/payment/$resumeId'
   fileRoutesById: FileRoutesById
 }
@@ -322,6 +335,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPaymentResumeIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/build/template': {
+      id: '/_authenticated/build/template'
+      path: '/build/template'
+      fullPath: '/build/template'
+      preLoaderRoute: typeof AuthenticatedBuildTemplateRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/build/sections': {
       id: '/_authenticated/build/sections'
       path: '/build/sections'
@@ -353,6 +373,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBuildFormRoute: typeof AuthenticatedBuildFormRoute
   AuthenticatedBuildReviewRoute: typeof AuthenticatedBuildReviewRoute
   AuthenticatedBuildSectionsRoute: typeof AuthenticatedBuildSectionsRoute
+  AuthenticatedBuildTemplateRoute: typeof AuthenticatedBuildTemplateRoute
   AuthenticatedPaymentResumeIdRoute: typeof AuthenticatedPaymentResumeIdRoute
 }
 
@@ -363,6 +384,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBuildFormRoute: AuthenticatedBuildFormRoute,
   AuthenticatedBuildReviewRoute: AuthenticatedBuildReviewRoute,
   AuthenticatedBuildSectionsRoute: AuthenticatedBuildSectionsRoute,
+  AuthenticatedBuildTemplateRoute: AuthenticatedBuildTemplateRoute,
   AuthenticatedPaymentResumeIdRoute: AuthenticatedPaymentResumeIdRoute,
 }
 
@@ -383,13 +405,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

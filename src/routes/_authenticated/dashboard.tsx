@@ -3,15 +3,16 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { useResumeStore } from "@/lib/resume/store";
 import type { ResumeData, SectionKey } from "@/lib/resume/types";
-import { emptyResume } from "@/lib/resume/types";
+import type { TemplateId } from "@/lib/resume/template-config";
 import { toast } from "sonner";
-import { Copy, Edit, FileText, LogOut, Plus, Shield, Trash2 } from "lucide-react";
+import { CheckCircle2, Clock, Copy, Download, Edit, FileText, LogOut, Plus, Shield, Trash2, XCircle } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "My Resumes — Dashboard" }] }),
@@ -23,38 +24,83 @@ interface ResumeRow {
   name: string;
   data: ResumeData;
   selected_sections: SectionKey[];
+  template_id: string | null;
   updated_at: string;
   download_count: number;
 }
 
+interface PaymentStatus { resume_id: string; status: string; id: string }
+
 function Dashboard() {
   const { user, isAdmin, signOut } = useAuth();
   const navigate = useNavigate();
-  const { setData, setSelectedSections, reset, setCurrentResume } = useResumeStore();
+  const { setData, setSelectedSections, setTemplateId, reset, setCurrentResume } = useResumeStore();
   const [resumes, setResumes] = useState<ResumeRow[]>([]);
+  const [payments, setPayments] = useState<Record<string, PaymentStatus>>({});
   const [loading, setLoading] = useState(true);
   const [renameOpen, setRenameOpen] = useState<ResumeRow | null>(null);
   const [renameValue, setRenameValue] = useState("");
+  const [approvedPopup, setApprovedPopup] = useState<ResumeRow | null>(null);
+  const seenApprovalsRef = (typeof window !== "undefined" ? window.sessionStorage : null);
 
   const load = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from("resumes")
-      .select("id,name,data,selected_sections,updated_at,download_count")
-      .order("updated_at", { ascending: false });
-    if (error) toast.error(error.message);
-    else setResumes((data ?? []) as unknown as ResumeRow[]);
+    const [{ data: rs }, { data: ps }] = await Promise.all([
+      supabase.from("resumes").select("id,name,data,selected_sections,template_id,updated_at,download_count").order("updated_at", { ascending: false }),
+      supabase.from("payment_requests").select("id,resume_id,status,created_at").order("created_at", { ascending: false }),
+    ]);
+    const latest: Record<string, PaymentStatus> = {};
+    (ps ?? []).forEach((p) => {
+      if (p.resume_id && !latest[p.resume_id]) latest[p.resume_id] = { id: p.id, resume_id: p.resume_id, status: p.status };
+    });
+    setPayments(latest);
+    setResumes((rs ?? []) as unknown as ResumeRow[]);
     setLoading(false);
   };
 
   useEffect(() => { load(); }, []);
 
+  // Real-time subscription: when a payment row for me changes to approved, notify.
+  useEffect(() => {
+    if (!user) return;
+    const channel = supabase
+      .channel("payment-updates")
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "payment_requests", filter: `user_id=eq.${user.id}` },
+        (payload) => {
+          const updated = payload.new as { id: string; resume_id: string; status: string };
+          setPayments((prev) => ({ ...prev, [updated.resume_id]: { id: updated.id, resume_id: updated.resume_id, status: updated.status } }));
+          if (updated.status === "approved") {
+            const key = `approved-${updated.id}`;
+            if (seenApprovalsRef && !seenApprovalsRef.getItem(key)) {
+              seenApprovalsRef.setItem(key, "1");
+              const r = resumes.find((x) => x.id === updated.resume_id);
+              if (r) setApprovedPopup(r);
+              toast.success("Payment approved — your resume is ready!");
+            }
+          } else if (updated.status === "rejected") {
+            toast.error("Payment was rejected. Please retry.");
+          }
+        },
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, resumes]);
+
   const openResume = (r: ResumeRow) => {
     reset();
     Object.entries(r.data).forEach(([k, v]) => setData(k as keyof ResumeData, v as never));
     setSelectedSections(r.selected_sections);
+    if (r.template_id) setTemplateId(r.template_id as TemplateId);
     setCurrentResume(r.id, r.name);
     navigate({ to: "/build/form" });
+  };
+
+  const downloadResume = (r: ResumeRow) => {
+    openResume(r);
+    setTimeout(() => navigate({ to: "/build/review" }), 50);
   };
 
   const duplicate = async (r: ResumeRow) => {
@@ -63,6 +109,7 @@ function Dashboard() {
       name: r.name + " (copy)",
       data: r.data as never,
       selected_sections: r.selected_sections as never,
+      template_id: r.template_id ?? "ats-classic",
     });
     if (error) toast.error(error.message); else { toast.success("Duplicated"); load(); }
   };
@@ -122,22 +169,33 @@ function Dashboard() {
           </CardContent></Card>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {resumes.map((r) => (
-              <Card key={r.id}>
-                <CardContent className="p-4">
-                  <p className="font-semibold truncate">{r.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    Updated {new Date(r.updated_at).toLocaleDateString()} · {r.download_count} downloads
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-1">
-                    <Button size="sm" variant="default" onClick={() => openResume(r)}><Edit className="h-3.5 w-3.5" /></Button>
-                    <Button size="sm" variant="outline" onClick={() => { setRenameOpen(r); setRenameValue(r.name); }}>Rename</Button>
-                    <Button size="sm" variant="outline" onClick={() => duplicate(r)}><Copy className="h-3.5 w-3.5" /></Button>
-                    <Button size="sm" variant="ghost" onClick={() => remove(r.id)}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+            {resumes.map((r) => {
+              const pay = payments[r.id];
+              return (
+                <Card key={r.id} className="overflow-hidden">
+                  <CardContent className="space-y-3 p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="min-w-0 truncate font-semibold">{r.name}</p>
+                      {pay && <StatusBadge status={pay.status} />}
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Updated {new Date(r.updated_at).toLocaleDateString()} · {r.download_count} downloads
+                    </p>
+                    {pay?.status === "approved" && (
+                      <Button size="sm" className="w-full" onClick={() => downloadResume(r)}>
+                        <Download className="mr-2 h-3.5 w-3.5" />Download Resume
+                      </Button>
+                    )}
+                    <div className="flex flex-wrap gap-1">
+                      <Button size="sm" variant="default" onClick={() => openResume(r)}><Edit className="h-3.5 w-3.5" /></Button>
+                      <Button size="sm" variant="outline" onClick={() => { setRenameOpen(r); setRenameValue(r.name); }}>Rename</Button>
+                      <Button size="sm" variant="outline" onClick={() => duplicate(r)}><Copy className="h-3.5 w-3.5" /></Button>
+                      <Button size="sm" variant="ghost" onClick={() => remove(r.id)}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         )}
       </main>
@@ -152,9 +210,31 @@ function Dashboard() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={!!approvedPopup} onOpenChange={(v) => !v && setApprovedPopup(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5 text-green-600" /> Payment Approved!
+            </DialogTitle>
+            <DialogDescription>
+              Your resume <strong>{approvedPopup?.name}</strong> is now ready for download.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setApprovedPopup(null)}>Close</Button>
+            <Button onClick={() => { if (approvedPopup) downloadResume(approvedPopup); setApprovedPopup(null); }}>
+              <Download className="mr-2 h-4 w-4" /> Download Resume
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
-// Make emptyResume reachable for tree-shaking checks
-void emptyResume;
+function StatusBadge({ status }: { status: string }) {
+  if (status === "approved") return <Badge className="gap-1 bg-green-600 hover:bg-green-600"><CheckCircle2 className="h-3 w-3" />Approved</Badge>;
+  if (status === "rejected") return <Badge variant="destructive" className="gap-1"><XCircle className="h-3 w-3" />Rejected</Badge>;
+  return <Badge variant="secondary" className="gap-1"><Clock className="h-3 w-3" />Pending</Badge>;
+}

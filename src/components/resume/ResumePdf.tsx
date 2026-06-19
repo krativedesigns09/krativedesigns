@@ -1,41 +1,7 @@
-import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
+import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/renderer";
 import type { ResumeData, SectionKey } from "@/lib/resume/types";
 import { formatDateRange, visibleSections } from "@/lib/resume/helpers";
-import { defaultTemplate as tpl } from "@/lib/resume/template-config";
-
-const styles = StyleSheet.create({
-  page: {
-    paddingTop: tpl.margins.top,
-    paddingRight: tpl.margins.right,
-    paddingBottom: tpl.margins.bottom,
-    paddingLeft: tpl.margins.left,
-    fontFamily: "Helvetica",
-    fontSize: tpl.font.sizeBase,
-    color: tpl.color.text,
-    lineHeight: tpl.spacing.lineHeight,
-  },
-  name: { fontSize: tpl.font.sizeName, fontWeight: 700, marginBottom: 2 },
-  title: { color: tpl.color.muted, marginBottom: 4 },
-  contact: { color: tpl.color.muted, fontSize: tpl.font.sizeBase - 1, marginBottom: 6 },
-  divider: { borderBottomWidth: tpl.divider.thickness, borderBottomColor: tpl.divider.color, marginVertical: tpl.spacing.section / 2 },
-  section: { marginBottom: tpl.spacing.section },
-  sectionTitle: {
-    fontSize: tpl.font.sizeHeading,
-    fontWeight: 700,
-    textTransform: tpl.sectionTitle.uppercase ? "uppercase" : "none",
-    letterSpacing: tpl.sectionTitle.letterSpacing,
-    borderBottomWidth: tpl.divider.thickness,
-    borderBottomColor: tpl.divider.color,
-    paddingBottom: 2,
-    marginBottom: 4,
-  },
-  entry: { marginBottom: tpl.spacing.entry / 2 + 2 },
-  rowBetween: { flexDirection: "row", justifyContent: "space-between" },
-  bold: { fontWeight: 700 },
-  muted: { color: tpl.color.muted },
-  bullet: { flexDirection: "row", marginTop: 1 },
-  bulletDot: { width: 8, fontSize: tpl.font.sizeBase },
-});
+import { getTemplate, type ResumeTemplate } from "@/lib/resume/template-config";
 
 const sectionTitleMap: Record<SectionKey, string> = {
   personal: "",
@@ -53,27 +19,160 @@ const sectionTitleMap: Record<SectionKey, string> = {
   social: "Links",
 };
 
-export function ResumePdf({ data, selectedSections }: { data: ResumeData; selectedSections: SectionKey[] }) {
+const makeStyles = (tpl: ResumeTemplate) =>
+  StyleSheet.create({
+    page: {
+      paddingTop: 36,
+      paddingRight: 40,
+      paddingBottom: 36,
+      paddingLeft: 40,
+      fontFamily: tpl.font.family,
+      fontSize: tpl.font.sizeBase,
+      color: tpl.text,
+      lineHeight: 1.4,
+      backgroundColor: tpl.background,
+    },
+    headerExec: {
+      flexDirection: "row",
+      gap: 12,
+      alignItems: "center",
+      backgroundColor: "#ffffff",
+      padding: 12,
+      borderRadius: 4,
+      borderLeftWidth: 4,
+      borderLeftColor: tpl.accent,
+      marginBottom: 14,
+    },
+    headerMin: { flexDirection: "row", gap: 12, alignItems: "center", marginBottom: 14 },
+    headerAts: { marginBottom: 10 },
+    photoCircle: { width: 64, height: 64, borderRadius: 32 },
+    photoSquare: { width: 60, height: 60, borderRadius: 4 },
+    name: { fontSize: tpl.font.sizeName, fontWeight: 700, color: tpl.accent },
+    nameAts: { fontSize: tpl.font.sizeName, fontWeight: 700, color: tpl.text },
+    title: { color: tpl.mutedText, marginTop: 2 },
+    contact: { color: tpl.mutedText, fontSize: tpl.font.sizeBase - 1, marginTop: 2 },
+    section: { marginBottom: 10 },
+    sectionTitleExec: {
+      fontSize: tpl.font.sizeHeading,
+      fontWeight: 700,
+      color: tpl.accent,
+      textTransform: "uppercase",
+      letterSpacing: 1,
+      borderBottomWidth: 1.5,
+      borderBottomColor: tpl.accent,
+      paddingBottom: 2,
+      marginBottom: 4,
+    },
+    sectionTitleMin: {
+      fontSize: tpl.font.sizeHeading,
+      fontWeight: 700,
+      textTransform: "uppercase",
+      letterSpacing: 1,
+      borderBottomWidth: 0.6,
+      borderBottomColor: tpl.divider,
+      paddingBottom: 2,
+      marginBottom: 4,
+    },
+    sectionTitleBanner: {
+      fontSize: tpl.font.sizeHeading,
+      fontWeight: 700,
+      color: "#ffffff",
+      backgroundColor: tpl.accent,
+      textTransform: "uppercase",
+      letterSpacing: 1,
+      padding: 4,
+      marginBottom: 4,
+    },
+    sectionTitleClassic: {
+      fontSize: tpl.font.sizeHeading,
+      fontWeight: 700,
+      textTransform: "uppercase",
+      letterSpacing: 1,
+      borderBottomWidth: 0.6,
+      borderBottomColor: tpl.divider,
+      paddingBottom: 2,
+      marginBottom: 4,
+    },
+    entry: { marginBottom: 6 },
+    rowBetween: { flexDirection: "row", justifyContent: "space-between" },
+    bold: { fontWeight: 700 },
+    muted: { color: tpl.mutedText },
+    bullet: { flexDirection: "row", marginTop: 1 },
+    bulletDot: { width: 8 },
+    divider: { borderBottomWidth: 0.6, borderBottomColor: tpl.divider, marginVertical: 6 },
+  });
+
+export function ResumePdf({
+  data,
+  selectedSections,
+  templateId,
+}: {
+  data: ResumeData;
+  selectedSections: SectionKey[];
+  templateId?: string;
+}) {
+  const tpl = getTemplate(templateId);
+  const styles = makeStyles(tpl);
   const sections = visibleSections(selectedSections, data).filter((s) => s !== "personal");
   const p = data.personal;
-  const contactItems = [p.email, p.phone, p.address, p.linkedin, p.github, p.portfolio].filter(Boolean);
+  const contact = [p.email, p.phone, p.address, p.linkedin, p.github, p.portfolio].filter(Boolean);
+  const photo = tpl.supportsPhoto && p.photo ? p.photo : null;
+
+  const headerNode = () => {
+    if (tpl.style === "executive") {
+      return (
+        <View style={styles.headerExec}>
+          {photo && <Image src={photo} style={styles.photoCircle} />}
+          <View>
+            <Text style={styles.name}>{p.fullName}</Text>
+            {p.title ? <Text style={styles.title}>{p.title}</Text> : null}
+            {contact.length ? <Text style={styles.contact}>{contact.join("  •  ")}</Text> : null}
+          </View>
+        </View>
+      );
+    }
+    if (tpl.style === "minimal") {
+      return (
+        <View style={styles.headerMin}>
+          {photo && <Image src={photo} style={styles.photoSquare} />}
+          <View>
+            <Text style={styles.nameAts}>{p.fullName}</Text>
+            {p.title ? <Text style={styles.title}>{p.title}</Text> : null}
+            {contact.length ? <Text style={styles.contact}>{contact.join("  ·  ")}</Text> : null}
+          </View>
+        </View>
+      );
+    }
+    return (
+      <View style={styles.headerAts}>
+        <Text style={[styles.nameAts, { textAlign: tpl.style === "ats-classic" ? "center" : "left" }]}>
+          {p.fullName.toUpperCase()}
+        </Text>
+        {p.title ? <Text style={[styles.title, { textAlign: tpl.style === "ats-classic" ? "center" : "left" }]}>{p.title}</Text> : null}
+        {contact.length ? (
+          <Text style={[styles.contact, { textAlign: tpl.style === "ats-classic" ? "center" : "left" }]}>
+            {contact.join(" | ")}
+          </Text>
+        ) : null}
+        <View style={styles.divider} />
+      </View>
+    );
+  };
+
+  const titleStyle =
+    tpl.style === "executive" ? styles.sectionTitleExec
+    : tpl.style === "minimal" ? styles.sectionTitleMin
+    : tpl.style === "ats-banner" ? styles.sectionTitleBanner
+    : styles.sectionTitleClassic;
 
   return (
     <Document>
       <Page size="A4" style={styles.page}>
-        {p.fullName.trim() ? (
-          <View>
-            <Text style={styles.name}>{p.fullName}</Text>
-            {p.title ? <Text style={styles.title}>{p.title}</Text> : null}
-            {contactItems.length ? <Text style={styles.contact}>{contactItems.join("  •  ")}</Text> : null}
-            <View style={styles.divider} />
-          </View>
-        ) : null}
-
+        {p.fullName.trim() ? headerNode() : null}
         {sections.map((key) => (
           <View key={key} style={styles.section} wrap={false}>
-            <Text style={styles.sectionTitle}>{sectionTitleMap[key]}</Text>
-            {renderSection(key, data)}
+            <Text style={titleStyle}>{sectionTitleMap[key]}</Text>
+            {renderSection(key, data, styles)}
           </View>
         ))}
       </Page>
@@ -81,7 +180,7 @@ export function ResumePdf({ data, selectedSections }: { data: ResumeData; select
   );
 }
 
-function Bullets({ text }: { text: string }) {
+function Bullets({ text, styles }: { text: string; styles: ReturnType<typeof makeStyles> }) {
   const lines = text.split("\n").map((l) => l.replace(/^[-•]\s*/, "").trim()).filter(Boolean);
   if (lines.length <= 1) return <Text>{text}</Text>;
   return (
@@ -96,7 +195,7 @@ function Bullets({ text }: { text: string }) {
   );
 }
 
-function renderSection(key: SectionKey, data: ResumeData) {
+function renderSection(key: SectionKey, data: ResumeData, styles: ReturnType<typeof makeStyles>) {
   switch (key) {
     case "summary":
       return <Text>{data.summary}</Text>;
@@ -110,7 +209,7 @@ function renderSection(key: SectionKey, data: ResumeData) {
                 <Text style={styles.muted}>{formatDateRange(e.startDate, e.endDate, e.current)}</Text>
               </View>
               {e.location ? <Text style={styles.muted}>{e.location}</Text> : null}
-              {e.description ? <Bullets text={e.description} /> : null}
+              {e.description ? <Bullets text={e.description} styles={styles} /> : null}
             </View>
           ))}
         </View>
@@ -168,7 +267,11 @@ function renderSection(key: SectionKey, data: ResumeData) {
         </View>
       );
     case "languages":
-      return <Text>{data.languages.map((l) => `${l.language}${l.proficiency ? ` (${l.proficiency})` : ""}`).join(" · ")}</Text>;
+      return (
+        <Text>
+          {data.languages.map((l) => `${l.language}${l.proficiency ? ` (${l.proficiency})` : ""}`).join(" · ")}
+        </Text>
+      );
     case "volunteer":
       return (
         <View>

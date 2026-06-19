@@ -54,7 +54,7 @@ function BuildForm() {
   }
 
   const goNext = () => {
-    if (step >= orderedKeys.length - 1) navigate({ to: "/build/review" });
+    if (step >= orderedKeys.length - 1) navigate({ to: "/build/template" });
     else setStep(step + 1);
   };
   const goPrev = () => {

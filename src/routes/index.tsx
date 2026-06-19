@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { ArrowRight, Check, FileText, LayoutDashboard, Shield, Sparkles, Zap } from "lucide-react";
+import { ArrowRight, FileText, LayoutDashboard, Shield, Sparkles, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -27,7 +27,6 @@ function Landing() {
       <Hero />
       <ProductCard />
       <Features />
-      <Pricing />
       <SiteFooter />
     </div>
   );
@@ -156,38 +155,4 @@ function Features() {
   );
 }
 
-function Pricing() {
-  const features = ["Unlimited resumes", "PDF & DOCX export", "ATS-friendly template", "Autosave & draft recovery"];
-  return (
-    <section className="mx-auto max-w-3xl px-4 pb-24 sm:px-6">
-      <div className="text-center">
-        <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Simple pricing</h2>
-        <p className="mt-2 text-muted-foreground">Start free. Upgrade only when you're ready to download.</p>
-      </div>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border bg-card p-6">
-          <p className="text-sm font-medium text-muted-foreground">Free</p>
-          <p className="mt-1 text-3xl font-bold">$0</p>
-          <ul className="mt-4 space-y-2 text-sm">
-            {features.slice(0, 3).map((f) => (
-              <li key={f} className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />{f}</li>
-            ))}
-          </ul>
-          <Button asChild variant="outline" className="mt-6 w-full"><Link to="/services">Start free</Link></Button>
-        </div>
-        <div className="relative rounded-2xl border-2 border-primary bg-card p-6">
-          <Badge className="absolute -top-3 right-4">Most popular</Badge>
-          <p className="text-sm font-medium text-muted-foreground">Pro</p>
-          <p className="mt-1 text-3xl font-bold">${adminConfig.paywall.price}<span className="text-sm font-normal text-muted-foreground"> /one-time</span></p>
-          <ul className="mt-4 space-y-2 text-sm">
-            {features.map((f) => (
-              <li key={f} className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />{f}</li>
-            ))}
-          </ul>
-          <Button asChild className="mt-6 w-full"><Link to="/services">Go Pro</Link></Button>
-        </div>
-      </div>
-    </section>
-  );
-}
 
