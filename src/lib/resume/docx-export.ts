@@ -1,5 +1,6 @@
 import type { ResumeData, SectionKey } from "@/lib/resume/types";
 import { formatDateRange, visibleSections } from "@/lib/resume/helpers";
+import { getTemplate } from "@/lib/resume/template-config";
 
 const sectionTitleMap: Record<SectionKey, string> = {
   personal: "",
