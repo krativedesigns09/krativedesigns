@@ -25,11 +25,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
       setUser(s?.user ?? null);
       if (s?.user) {
-        // defer role check to avoid deadlock
+        // defer role check + login tracking to avoid deadlock
         setTimeout(async () => {
           const { data } = await supabase
             .from("user_roles")
@@ -38,6 +38,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .eq("role", "admin")
             .maybeSingle();
           setIsAdmin(!!data);
+
+          // Track sign-in on actual SIGNED_IN events (not token refreshes)
+          if (event === "SIGNED_IN") {
+            const provider =
+              s.user.app_metadata?.provider ||
+              (s.user.identities?.[0]?.provider as string | undefined) ||
+              "email";
+            const { data: prof } = await supabase
+              .from("profiles")
+              .select("login_count")
+              .eq("id", s.user.id)
+              .maybeSingle();
+            await supabase
+              .from("profiles")
+              .update({
+                provider,
+                last_login_at: new Date().toISOString(),
+                login_count: (prof?.login_count ?? 0) + 1,
+              })
+              .eq("id", s.user.id);
+          }
         }, 0);
       } else {
         setIsAdmin(false);

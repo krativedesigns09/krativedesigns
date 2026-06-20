@@ -32,6 +32,10 @@ interface PaymentReq {
   upi_id: string | null; amount: number; screenshot_url: string | null; notes: string | null;
   status: string; reject_reason: string | null; created_at: string;
 }
+interface AdminUser {
+  id: string; email: string; full_name: string; created_at: string;
+  provider: string | null; last_login_at: string | null; login_count: number;
+}
 
 type TabKey = "overview" | "requests" | "payment" | "users" | "brand" | "donation" | "ads" | "seo" | "content" | "features" | "announce";
 
@@ -57,7 +61,7 @@ function AdminPage() {
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState<TabKey>("overview");
   const [stats, setStats] = useState<Stats>({ users: 0, resumes: 0, downloads: 0, admins: 0, pending: 0 });
-  const [usersList, setUsersList] = useState<Array<{ id: string; email: string; full_name: string; created_at: string }>>([]);
+  const [usersList, setUsersList] = useState<AdminUser[]>([]);
   const [requests, setRequests] = useState<PaymentReq[]>([]);
   const [reqFilter, setReqFilter] = useState<"pending" | "approved" | "rejected" | "all">("pending");
   const [reqSearch, setReqSearch] = useState("");
@@ -85,7 +89,7 @@ function AdminPage() {
         supabase.from("resumes").select("*", { count: "exact", head: true }),
         supabase.from("resumes").select("download_count"),
         supabase.from("user_roles").select("*", { count: "exact", head: true }).eq("role", "admin"),
-        supabase.from("profiles").select("id,email,full_name,created_at").order("created_at", { ascending: false }).limit(50),
+        supabase.from("profiles").select("id,email,full_name,created_at,provider,last_login_at,login_count").order("created_at", { ascending: false }).limit(100),
         supabase.from("payment_requests").select("*", { count: "exact", head: true }).eq("status", "pending"),
       ]);
       const downloads = (dl ?? []).reduce((s, x: { download_count: number }) => s + (x.download_count || 0), 0);
@@ -155,22 +159,28 @@ function AdminPage() {
   return (
     <div className="min-h-dvh bg-background">
       <header className="sticky top-0 z-30 border-b bg-background/80 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
-          <div className="flex items-center gap-3">
-            <Button asChild variant="ghost" size="sm"><Link to="/dashboard"><ArrowLeft className="mr-1 h-4 w-4" />Back</Link></Button>
-            <h1 className="font-semibold">Admin Dashboard</h1>
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:px-4">
+          <div className="flex min-w-0 items-center gap-2">
+            <Button asChild variant="ghost" size="sm" className="px-2"><Link to="/dashboard"><ArrowLeft className="h-4 w-4" /></Link></Button>
+            <h1 className="truncate text-sm font-semibold sm:text-base">Admin</h1>
+            {stats.pending > 0 && (
+              <Badge variant="destructive" className="h-5 shrink-0 gap-1 px-1.5">
+                <Bell className="h-3 w-3" />{stats.pending}
+              </Badge>
+            )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
             <ThemeToggle />
             <Button size="sm" onClick={save} disabled={saving}>
-              {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-              Save changes
+              {saving ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Save className="mr-1.5 h-4 w-4" />}
+              <span className="hidden sm:inline">Save changes</span>
+              <span className="sm:hidden">Save</span>
             </Button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+      <main className="mx-auto grid max-w-7xl gap-4 px-3 py-4 sm:px-4 sm:py-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-6">
         {/* Sidebar */}
         <aside className="lg:sticky lg:top-20 lg:self-start">
           <nav className="flex flex-row overflow-x-auto rounded-xl border bg-card p-2 lg:flex-col lg:gap-1 lg:overflow-visible">
@@ -233,7 +243,7 @@ function AdminPage() {
                         <p>UPI: <span className="font-mono text-foreground">{r.upi_id || "—"}</span></p>
                         <p>UTR: <span className="font-mono text-foreground">{r.transaction_id || "—"}</span></p>
                         <p>₹{r.amount} · {new Date(r.created_at).toLocaleString()}</p>
-                        <p className="truncate">Resume: {r.resume_name || r.resume_id || "—"}</p>
+                        <p className="truncate text-[11px] text-muted-foreground">Resume ID: <span className="font-mono">{r.resume_id?.slice(0, 8) || "—"}</span></p>
                       </div>
                       {r.screenshot_url && (
                         <img src={r.screenshot_url} alt="screenshot" className="h-24 w-full rounded border object-cover" />
@@ -261,7 +271,8 @@ function AdminPage() {
                 </div>
                 <Field label="Currency" value={settings.payment.currency} onChange={(v) => update("payment", { ...settings.payment, currency: v })} />
               </div>
-              <Field label="UPI ID" value={settings.payment.upiId} onChange={(v) => update("payment", { ...settings.payment, upiId: v })} placeholder="yourname@upi" />
+              <Field label="UPI Pay Link (recommended — prefilled amount)" value={settings.payment.upiLink} onChange={(v) => update("payment", { ...settings.payment, upiLink: v })} placeholder="upi://pay?pa=you@upi&pn=Brand&am=49&cu=INR" />
+              <Field label="UPI ID (fallback if no link)" value={settings.payment.upiId} onChange={(v) => update("payment", { ...settings.payment, upiId: v })} placeholder="yourname@upi" />
 
               <div className="space-y-2">
                 <Label>QR Code Image</Label>
@@ -295,18 +306,27 @@ function AdminPage() {
           )}
 
           {tab === "users" && (
-            <SectionCard title="Users" desc="Recent signups (latest 50).">
-              <div className="divide-y rounded-lg border">
+            <SectionCard title={`Users (${usersList.length})`} desc="Registered users — auth method, sign-in activity.">
+              <div className="grid gap-2 sm:grid-cols-2">
                 {usersList.map((u) => (
-                  <div key={u.id} className="flex items-center justify-between p-3 text-sm">
-                    <div>
-                      <p className="font-medium">{u.full_name || "(no name)"}</p>
-                      <p className="text-xs text-muted-foreground">{u.email}</p>
+                  <div key={u.id} className="rounded-lg border p-3 text-sm">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">{u.full_name || "(no name)"}</p>
+                        <p className="truncate text-xs text-muted-foreground">{u.email}</p>
+                      </div>
+                      <Badge variant="outline" className="shrink-0 text-[10px] capitalize">{u.provider || "email"}</Badge>
                     </div>
-                    <p className="text-xs text-muted-foreground">{new Date(u.created_at).toLocaleDateString()}</p>
+                    <div className="mt-2 grid grid-cols-2 gap-1 text-[11px] text-muted-foreground">
+                      <span>Joined: {new Date(u.created_at).toLocaleDateString()}</span>
+                      <span>Logins: {u.login_count ?? 0}</span>
+                      <span className="col-span-2">
+                        Last seen: {u.last_login_at ? new Date(u.last_login_at).toLocaleString() : "—"}
+                      </span>
+                    </div>
                   </div>
                 ))}
-                {usersList.length === 0 && <p className="p-6 text-center text-sm text-muted-foreground">No users yet.</p>}
+                {usersList.length === 0 && <p className="col-span-full p-6 text-center text-sm text-muted-foreground">No users yet.</p>}
               </div>
             </SectionCard>
           )}
@@ -393,7 +413,7 @@ function AdminPage() {
               <Row k="UPI ID" v={viewing.upi_id ?? "—"} />
               <Row k="Transaction ID" v={viewing.transaction_id ?? "—"} mono />
               <Row k="Amount" v={`₹${viewing.amount}`} />
-              <Row k="Resume" v={viewing.resume_name || viewing.resume_id || "—"} />
+              <Row k="Resume ID" v={viewing.resume_id?.slice(0, 12) || "—"} mono />
               <Row k="Submitted" v={new Date(viewing.created_at).toLocaleString()} />
               <Row k="Status" v={viewing.status} />
               {viewing.notes && <div className="rounded border bg-muted/30 p-2 text-xs"><strong>Notes:</strong> {viewing.notes}</div>}

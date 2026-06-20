@@ -1,5 +1,6 @@
 import type { ResumeData, SectionKey } from "@/lib/resume/types";
 import { formatDateRange, visibleSections } from "@/lib/resume/helpers";
+import { getTemplate } from "@/lib/resume/template-config";
 
 const sectionTitleMap: Record<SectionKey, string> = {
   personal: "",
@@ -17,22 +18,53 @@ const sectionTitleMap: Record<SectionKey, string> = {
   social: "Links",
 };
 
-export async function exportDocx(data: ResumeData, selectedSections: SectionKey[]) {
+export async function exportDocx(data: ResumeData, selectedSections: SectionKey[], templateId?: string) {
   const docx = await import("docx");
   const { saveAs } = await import("file-saver");
-  const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, BorderStyle } = docx;
+  const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, BorderStyle, ImageRun } = docx;
+  const tpl = getTemplate(templateId);
 
   const p = data.personal;
   const children: InstanceType<typeof Paragraph>[] = [];
 
   if (p.fullName.trim()) {
+    // Photo (if template supports it and user provided one)
+    if (tpl.supportsPhoto && p.photo) {
+      try {
+        const bytes = await dataUrlToBytes(p.photo);
+        if (bytes) {
+          children.push(
+            new Paragraph({
+              alignment: AlignmentType.LEFT,
+              spacing: { after: 120 },
+              children: [
+                new ImageRun({
+                  data: bytes,
+                  transformation: { width: 90, height: 90 },
+                  type: "png",
+                } as unknown as ConstructorParameters<typeof ImageRun>[0]),
+              ],
+            }),
+          );
+        }
+      } catch {
+        // ignore image failure — keep export resilient
+      }
+    }
     children.push(
       new Paragraph({
-        children: [new TextRun({ text: p.fullName, bold: true, size: 36 })],
+        spacing: { after: 80 },
+        children: [new TextRun({ text: p.fullName, bold: true, size: 40 })],
         alignment: AlignmentType.LEFT,
       }),
     );
-    if (p.title) children.push(new Paragraph({ children: [new TextRun({ text: p.title, color: "555555" })] }));
+    if (p.title)
+      children.push(
+        new Paragraph({
+          spacing: { after: 80 },
+          children: [new TextRun({ text: p.title, color: "555555", size: 24 })],
+        }),
+      );
     const contactItems = [p.email, p.phone, p.address, p.linkedin, p.github, p.portfolio].filter(Boolean);
     if (contactItems.length)
       children.push(new Paragraph({ children: [new TextRun({ text: contactItems.join("  •  "), color: "555555", size: 18 })] }));
@@ -164,5 +196,22 @@ function renderDocxSection(
       break;
     case "personal":
       break;
+  }
+}
+
+async function dataUrlToBytes(src: string): Promise<Uint8Array | null> {
+  try {
+    if (src.startsWith("data:")) {
+      const base64 = src.split(",")[1] ?? "";
+      const bin = atob(base64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr;
+    }
+    const res = await fetch(src);
+    const buf = await res.arrayBuffer();
+    return new Uint8Array(buf);
+  } catch {
+    return null;
   }
 }

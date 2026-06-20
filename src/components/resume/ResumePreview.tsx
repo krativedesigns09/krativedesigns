@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import type { ResumeData, SectionKey } from "@/lib/resume/types";
 import { formatDateRange, visibleSections } from "@/lib/resume/helpers";
 import { getTemplate, type ResumeTemplate } from "@/lib/resume/template-config";
@@ -26,27 +27,31 @@ const sectionTitleMap: Record<SectionKey, string> = {
   social: "Links",
 };
 
+// A4 dimensions at 96dpi (≈ printed PDF). Used for true print preview.
+const A4_WIDTH_PX = 794;
+const A4_HEIGHT_PX = 1123;
+
 export function ResumePreview({ data, selectedSections, templateId, thumbnail }: Props) {
   const tpl = getTemplate(templateId);
   const sections = visibleSections(selectedSections, data).filter((s) => s !== "personal");
   const hasPersonal = !!data.personal.fullName.trim();
 
-  const body = (
+  const page = (
     <div
       id={thumbnail ? undefined : "resume-preview-root"}
-      className="mx-auto shadow-sm"
       style={{
-        width: "100%",
-        maxWidth: 780,
+        width: A4_WIDTH_PX,
+        minHeight: thumbnail ? undefined : A4_HEIGHT_PX,
         background: tpl.background,
         color: tpl.text,
-        padding: "36px 40px",
+        padding: "56px 56px",
         fontFamily:
           tpl.style === "ats-classic"
             ? "Georgia, 'Times New Roman', serif"
             : "Helvetica, Arial, sans-serif",
         fontSize: tpl.font.sizeBase + 1,
-        lineHeight: 1.45,
+        lineHeight: 1.5,
+        boxShadow: thumbnail ? "none" : "0 4px 24px rgba(0,0,0,0.10)",
       }}
     >
       {hasPersonal && <Header data={data} tpl={tpl} />}
@@ -58,20 +63,62 @@ export function ResumePreview({ data, selectedSections, templateId, thumbnail }:
     </div>
   );
 
-  if (!thumbnail) return body;
-  // Scaled-down for thumbnail cards (~1/3)
+  if (thumbnail) {
+    // Adaptive content-aware thumbnail: card crops to actual content (no huge blank space).
+    return (
+      <div className="relative overflow-hidden rounded-md border bg-white" style={{ aspectRatio: "210/297" }}>
+        <div
+          style={{
+            transform: "scale(0.34)",
+            transformOrigin: "top left",
+            width: A4_WIDTH_PX,
+            pointerEvents: "none",
+          }}
+        >
+          {page}
+        </div>
+      </div>
+    );
+  }
+
+  // True print preview — responsive scaling so an A4 page fits any viewport while keeping exact PDF proportions.
   return (
-    <div className="relative overflow-hidden rounded-md border bg-white" style={{ aspectRatio: "210/297" }}>
+    <ResponsiveA4>
+      {page}
+    </ResponsiveA4>
+  );
+}
+
+function ResponsiveA4({ children }: { children: React.ReactNode }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const calc = () => {
+      const w = el.clientWidth;
+      setScale(Math.min(1, w / A4_WIDTH_PX));
+    };
+    calc();
+    const ro = new ResizeObserver(calc);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <div ref={wrapRef} className="w-full">
       <div
         style={{
-          transform: "scale(0.32)",
-          transformOrigin: "top left",
-          width: "312.5%",
-          height: "312.5%",
-          pointerEvents: "none",
+          width: A4_WIDTH_PX * scale,
+          height: A4_HEIGHT_PX * scale,
+          margin: "0 auto",
+          overflow: "hidden",
         }}
       >
-        {body}
+        <div style={{ transform: `scale(${scale})`, transformOrigin: "top left", width: A4_WIDTH_PX }}>
+          {children}
+        </div>
       </div>
     </div>
   );
@@ -87,13 +134,13 @@ function Header({ data, tpl }: { data: ResumeData; tpl: ResumeTemplate }) {
       <header
         style={{
           display: "flex",
-          gap: 18,
+          gap: 22,
           alignItems: "center",
           background: "#ffffff",
-          padding: 18,
+          padding: 22,
           borderRadius: 8,
           borderLeft: `6px solid ${tpl.accent}`,
-          marginBottom: 18,
+          marginBottom: 24,
         }}
       >
         {photo && (
@@ -101,8 +148,8 @@ function Header({ data, tpl }: { data: ResumeData; tpl: ResumeTemplate }) {
             src={photo}
             alt=""
             style={{
-              width: 84,
-              height: 84,
+              width: 96,
+              height: 96,
               borderRadius: "50%",
               objectFit: "cover",
               border: `3px solid ${tpl.accent}`,
@@ -111,12 +158,12 @@ function Header({ data, tpl }: { data: ResumeData; tpl: ResumeTemplate }) {
           />
         )}
         <div style={{ minWidth: 0 }}>
-          <h1 style={{ margin: 0, fontSize: tpl.font.sizeName + 4, fontWeight: 800, color: tpl.accent, letterSpacing: 0.5 }}>
+          <h1 style={{ margin: 0, fontSize: tpl.font.sizeName + 6, fontWeight: 800, color: tpl.accent, letterSpacing: 0.5, lineHeight: 1.1 }}>
             {p.fullName}
           </h1>
-          {p.title && <p style={{ margin: "2px 0 6px", color: tpl.mutedText, fontWeight: 600 }}>{p.title}</p>}
+          {p.title && <p style={{ margin: "8px 0 12px", color: tpl.mutedText, fontWeight: 600, fontSize: tpl.font.sizeBase + 2 }}>{p.title}</p>}
           {!!contact.length && (
-            <p style={{ margin: 0, color: tpl.mutedText, fontSize: 11 }}>{contact.join("  •  ")}</p>
+            <p style={{ margin: 0, color: tpl.mutedText, fontSize: 11, lineHeight: 1.6 }}>{contact.join("  •  ")}</p>
           )}
         </div>
       </header>
@@ -125,37 +172,37 @@ function Header({ data, tpl }: { data: ResumeData; tpl: ResumeTemplate }) {
 
   if (tpl.style === "minimal") {
     return (
-      <header style={{ display: "flex", gap: 16, alignItems: "center", marginBottom: 18 }}>
+      <header style={{ display: "flex", gap: 20, alignItems: "center", marginBottom: 24 }}>
         {photo && (
           <img
             src={photo}
             alt=""
-            style={{ width: 80, height: 80, borderRadius: 6, objectFit: "cover", flexShrink: 0 }}
+            style={{ width: 92, height: 92, borderRadius: 6, objectFit: "cover", flexShrink: 0 }}
           />
         )}
         <div style={{ minWidth: 0 }}>
-          <h1 style={{ margin: 0, fontSize: tpl.font.sizeName + 4, fontWeight: 700, letterSpacing: 1 }}>
+          <h1 style={{ margin: 0, fontSize: tpl.font.sizeName + 6, fontWeight: 700, letterSpacing: 1, lineHeight: 1.1 }}>
             {p.fullName}
           </h1>
-          {p.title && <p style={{ margin: "2px 0 6px", color: tpl.mutedText, fontWeight: 300 }}>{p.title}</p>}
+          {p.title && <p style={{ margin: "8px 0 12px", color: tpl.mutedText, fontWeight: 400, fontSize: tpl.font.sizeBase + 2, letterSpacing: 0.5 }}>{p.title}</p>}
           {!!contact.length && (
-            <p style={{ margin: 0, color: tpl.mutedText, fontSize: 11 }}>{contact.join("   ·   ")}</p>
+            <p style={{ margin: 0, color: tpl.mutedText, fontSize: 11, lineHeight: 1.6 }}>{contact.join("   ·   ")}</p>
           )}
         </div>
       </header>
     );
   }
 
-  // ats-banner & ats-classic: text-only header
   return (
-    <header style={{ marginBottom: 14, textAlign: tpl.style === "ats-classic" ? "center" : "left" }}>
+    <header style={{ marginBottom: 22, textAlign: tpl.style === "ats-classic" ? "center" : "left" }}>
       <h1
         style={{
           margin: 0,
-          fontSize: tpl.font.sizeName + 6,
+          fontSize: tpl.font.sizeName + 8,
           fontWeight: 800,
-          letterSpacing: 1,
+          letterSpacing: 1.5,
           textTransform: "uppercase",
+          lineHeight: 1.1,
         }}
       >
         {p.fullName}
@@ -163,9 +210,10 @@ function Header({ data, tpl }: { data: ResumeData; tpl: ResumeTemplate }) {
       {p.title && (
         <p
           style={{
-            margin: "2px 0 4px",
+            margin: "10px 0 10px",
             color: tpl.mutedText,
             fontWeight: 600,
+            fontSize: tpl.font.sizeBase + 2,
             textTransform: tpl.style === "ats-banner" ? "uppercase" : "none",
             letterSpacing: 0.5,
           }}
@@ -174,9 +222,9 @@ function Header({ data, tpl }: { data: ResumeData; tpl: ResumeTemplate }) {
         </p>
       )}
       {!!contact.length && (
-        <p style={{ margin: 0, color: tpl.mutedText, fontSize: 11 }}>{contact.join(" | ")}</p>
+        <p style={{ margin: 0, color: tpl.mutedText, fontSize: 11, lineHeight: 1.7 }}>{contact.join("  |  ")}</p>
       )}
-      <hr style={{ border: 0, borderTop: `1.5px solid ${tpl.divider}`, marginTop: 8 }} />
+      <hr style={{ border: 0, borderTop: `1.5px solid ${tpl.divider}`, marginTop: 14 }} />
     </header>
   );
 }
