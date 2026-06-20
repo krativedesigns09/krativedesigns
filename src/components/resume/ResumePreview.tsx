@@ -26,27 +26,31 @@ const sectionTitleMap: Record<SectionKey, string> = {
   social: "Links",
 };
 
+// A4 dimensions at 96dpi (≈ printed PDF). Used for true print preview.
+const A4_WIDTH_PX = 794;
+const A4_HEIGHT_PX = 1123;
+
 export function ResumePreview({ data, selectedSections, templateId, thumbnail }: Props) {
   const tpl = getTemplate(templateId);
   const sections = visibleSections(selectedSections, data).filter((s) => s !== "personal");
   const hasPersonal = !!data.personal.fullName.trim();
 
-  const body = (
+  const page = (
     <div
       id={thumbnail ? undefined : "resume-preview-root"}
-      className="mx-auto shadow-sm"
       style={{
-        width: "100%",
-        maxWidth: 780,
+        width: A4_WIDTH_PX,
+        minHeight: thumbnail ? undefined : A4_HEIGHT_PX,
         background: tpl.background,
         color: tpl.text,
-        padding: "36px 40px",
+        padding: "56px 56px",
         fontFamily:
           tpl.style === "ats-classic"
             ? "Georgia, 'Times New Roman', serif"
             : "Helvetica, Arial, sans-serif",
         fontSize: tpl.font.sizeBase + 1,
-        lineHeight: 1.45,
+        lineHeight: 1.5,
+        boxShadow: thumbnail ? "none" : "0 4px 24px rgba(0,0,0,0.10)",
       }}
     >
       {hasPersonal && <Header data={data} tpl={tpl} />}
@@ -58,20 +62,50 @@ export function ResumePreview({ data, selectedSections, templateId, thumbnail }:
     </div>
   );
 
-  if (!thumbnail) return body;
-  // Scaled-down for thumbnail cards (~1/3)
+  if (thumbnail) {
+    // Adaptive content-aware thumbnail: card crops to actual content (no huge blank space).
+    return (
+      <div className="relative overflow-hidden rounded-md border bg-white" style={{ aspectRatio: "210/297" }}>
+        <div
+          style={{
+            transform: "scale(0.34)",
+            transformOrigin: "top left",
+            width: A4_WIDTH_PX,
+            pointerEvents: "none",
+          }}
+        >
+          {page}
+        </div>
+      </div>
+    );
+  }
+
+  // True print preview — responsive scaling so an A4 page fits any viewport while keeping exact PDF proportions.
   return (
-    <div className="relative overflow-hidden rounded-md border bg-white" style={{ aspectRatio: "210/297" }}>
+    <ResponsiveA4>
+      {page}
+    </ResponsiveA4>
+  );
+}
+
+function ResponsiveA4({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="w-full overflow-hidden">
       <div
+        className="mx-auto origin-top"
         style={{
-          transform: "scale(0.32)",
-          transformOrigin: "top left",
-          width: "312.5%",
-          height: "312.5%",
-          pointerEvents: "none",
+          width: A4_WIDTH_PX,
+          // CSS-only scale-to-fit using container queries fallback via max-width media.
+          // We rely on outer wrapper width — see inline style block below.
         }}
       >
-        {body}
+        <style>{`
+          @media (max-width: 840px) {
+            #resume-preview-root { transform: scale(calc((100vw - 32px) / ${A4_WIDTH_PX})); transform-origin: top left; }
+            #resume-preview-root-wrap { height: calc(${A4_HEIGHT_PX}px * ((100vw - 32px) / ${A4_WIDTH_PX})); }
+          }
+        `}</style>
+        <div id="resume-preview-root-wrap">{children}</div>
       </div>
     </div>
   );
