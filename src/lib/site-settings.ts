@@ -5,6 +5,7 @@ export interface SiteSettings {
     amount: number;
     currency: string;
     upiId: string;
+    upiLink: string;
     qrImageUrl: string;
     instructions: string;
     contactNote: string;
