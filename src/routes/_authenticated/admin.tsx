@@ -32,6 +32,10 @@ interface PaymentReq {
   upi_id: string | null; amount: number; screenshot_url: string | null; notes: string | null;
   status: string; reject_reason: string | null; created_at: string;
 }
+interface AdminUser {
+  id: string; email: string; full_name: string; created_at: string;
+  provider: string | null; last_login_at: string | null; login_count: number;
+}
 
 type TabKey = "overview" | "requests" | "payment" | "users" | "brand" | "donation" | "ads" | "seo" | "content" | "features" | "announce";
 
