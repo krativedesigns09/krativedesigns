@@ -89,7 +89,7 @@ function AdminPage() {
         supabase.from("resumes").select("*", { count: "exact", head: true }),
         supabase.from("resumes").select("download_count"),
         supabase.from("user_roles").select("*", { count: "exact", head: true }).eq("role", "admin"),
-        supabase.from("profiles").select("id,email,full_name,created_at").order("created_at", { ascending: false }).limit(50),
+        supabase.from("profiles").select("id,email,full_name,created_at,provider,last_login_at,login_count").order("created_at", { ascending: false }).limit(100),
         supabase.from("payment_requests").select("*", { count: "exact", head: true }).eq("status", "pending"),
       ]);
       const downloads = (dl ?? []).reduce((s, x: { download_count: number }) => s + (x.download_count || 0), 0);
