@@ -199,3 +199,20 @@ function renderDocxSection(
       break;
   }
 }
+
+async function dataUrlToBytes(src: string): Promise<Uint8Array | null> {
+  try {
+    if (src.startsWith("data:")) {
+      const base64 = src.split(",")[1] ?? "";
+      const bin = atob(base64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr;
+    }
+    const res = await fetch(src);
+    const buf = await res.arrayBuffer();
+    return new Uint8Array(buf);
+  } catch {
+    return null;
+  }
+}
