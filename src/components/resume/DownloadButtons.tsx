@@ -84,7 +84,7 @@ export function DownloadButtons() {
         saveAs(blob, `${(data.personal.fullName || "resume").replace(/\s+/g, "_")}.pdf`);
       } else {
         const { exportDocx } = await import("@/lib/resume/docx-export");
-        await exportDocx(data, selectedSections);
+        await exportDocx(data, selectedSections, templateId);
       }
       await saveToCloud();
       toast.success(`${kind.toUpperCase()} downloaded`);
