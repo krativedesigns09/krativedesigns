@@ -300,18 +300,27 @@ function AdminPage() {
           )}
 
           {tab === "users" && (
-            <SectionCard title="Users" desc="Recent signups (latest 50).">
-              <div className="divide-y rounded-lg border">
+            <SectionCard title={`Users (${usersList.length})`} desc="Registered users — auth method, sign-in activity.">
+              <div className="grid gap-2 sm:grid-cols-2">
                 {usersList.map((u) => (
-                  <div key={u.id} className="flex items-center justify-between p-3 text-sm">
-                    <div>
-                      <p className="font-medium">{u.full_name || "(no name)"}</p>
-                      <p className="text-xs text-muted-foreground">{u.email}</p>
+                  <div key={u.id} className="rounded-lg border p-3 text-sm">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">{u.full_name || "(no name)"}</p>
+                        <p className="truncate text-xs text-muted-foreground">{u.email}</p>
+                      </div>
+                      <Badge variant="outline" className="shrink-0 text-[10px] capitalize">{u.provider || "email"}</Badge>
                     </div>
-                    <p className="text-xs text-muted-foreground">{new Date(u.created_at).toLocaleDateString()}</p>
+                    <div className="mt-2 grid grid-cols-2 gap-1 text-[11px] text-muted-foreground">
+                      <span>Joined: {new Date(u.created_at).toLocaleDateString()}</span>
+                      <span>Logins: {u.login_count ?? 0}</span>
+                      <span className="col-span-2">
+                        Last seen: {u.last_login_at ? new Date(u.last_login_at).toLocaleString() : "—"}
+                      </span>
+                    </div>
                   </div>
                 ))}
-                {usersList.length === 0 && <p className="p-6 text-center text-sm text-muted-foreground">No users yet.</p>}
+                {usersList.length === 0 && <p className="col-span-full p-6 text-center text-sm text-muted-foreground">No users yet.</p>}
               </div>
             </SectionCard>
           )}
