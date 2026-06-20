@@ -41,8 +41,8 @@ export async function exportDocx(data: ResumeData, selectedSections: SectionKey[
                 new ImageRun({
                   data: bytes,
                   transformation: { width: 90, height: 90 },
-                  // @ts-expect-error type accepted at runtime
                   type: "png",
+                } as unknown as ConstructorParameters<typeof ImageRun>[0]),
                 }),
               ],
             }),
