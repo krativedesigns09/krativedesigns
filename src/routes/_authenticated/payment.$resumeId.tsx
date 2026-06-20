@@ -198,24 +198,25 @@ function PaymentGate() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
+              {upiLink && (
+                <Button asChild className="w-full" size="lg">
+                  <a href={upiLink}>Pay {p.currency} {p.amount} via UPI</a>
+                </Button>
+              )}
               {p.qrImageUrl && (
-                <div className="flex justify-center rounded-lg border bg-muted/30 p-3">
-                  <img src={p.qrImageUrl} alt="UPI QR code" className="h-56 w-56 object-contain" />
+                <div className="flex flex-col items-center gap-2 rounded-lg border bg-muted/30 p-3">
+                  <p className="text-xs text-muted-foreground">Or scan the QR code</p>
+                  <img src={p.qrImageUrl} alt="UPI QR code" className="h-48 w-48 object-contain sm:h-56 sm:w-56" />
                 </div>
               )}
-              {p.upiId && (
+              {p.upiId && !p.upiLink && (
                 <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/30 p-2">
-                  <code className="flex-1 px-2 text-sm">{p.upiId}</code>
+                  <code className="flex-1 px-2 text-xs sm:text-sm break-all">{p.upiId}</code>
                   <Button size="sm" variant="ghost" onClick={copyUpi}><Copy className="h-4 w-4" /></Button>
-                  {upiLink && (
-                    <Button size="sm" variant="secondary" asChild>
-                      <a href={upiLink}>Pay via UPI</a>
-                    </Button>
-                  )}
                 </div>
               )}
               <p className="text-sm text-muted-foreground whitespace-pre-line">{p.instructions}</p>
-              <Button className="w-full" onClick={() => setStep("form")}>I Have Made Payment</Button>
+              <Button variant="outline" className="w-full" onClick={() => setStep("form")}>I Have Made Payment</Button>
             </CardContent>
           </Card>
         )}
