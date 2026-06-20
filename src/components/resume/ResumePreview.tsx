@@ -134,13 +134,13 @@ function Header({ data, tpl }: { data: ResumeData; tpl: ResumeTemplate }) {
       <header
         style={{
           display: "flex",
-          gap: 18,
+          gap: 22,
           alignItems: "center",
           background: "#ffffff",
-          padding: 18,
+          padding: 22,
           borderRadius: 8,
           borderLeft: `6px solid ${tpl.accent}`,
-          marginBottom: 18,
+          marginBottom: 24,
         }}
       >
         {photo && (
@@ -148,8 +148,8 @@ function Header({ data, tpl }: { data: ResumeData; tpl: ResumeTemplate }) {
             src={photo}
             alt=""
             style={{
-              width: 84,
-              height: 84,
+              width: 96,
+              height: 96,
               borderRadius: "50%",
               objectFit: "cover",
               border: `3px solid ${tpl.accent}`,
@@ -158,12 +158,12 @@ function Header({ data, tpl }: { data: ResumeData; tpl: ResumeTemplate }) {
           />
         )}
         <div style={{ minWidth: 0 }}>
-          <h1 style={{ margin: 0, fontSize: tpl.font.sizeName + 4, fontWeight: 800, color: tpl.accent, letterSpacing: 0.5 }}>
+          <h1 style={{ margin: 0, fontSize: tpl.font.sizeName + 6, fontWeight: 800, color: tpl.accent, letterSpacing: 0.5, lineHeight: 1.1 }}>
             {p.fullName}
           </h1>
-          {p.title && <p style={{ margin: "2px 0 6px", color: tpl.mutedText, fontWeight: 600 }}>{p.title}</p>}
+          {p.title && <p style={{ margin: "8px 0 12px", color: tpl.mutedText, fontWeight: 600, fontSize: tpl.font.sizeBase + 2 }}>{p.title}</p>}
           {!!contact.length && (
-            <p style={{ margin: 0, color: tpl.mutedText, fontSize: 11 }}>{contact.join("  •  ")}</p>
+            <p style={{ margin: 0, color: tpl.mutedText, fontSize: 11, lineHeight: 1.6 }}>{contact.join("  •  ")}</p>
           )}
         </div>
       </header>
@@ -172,37 +172,37 @@ function Header({ data, tpl }: { data: ResumeData; tpl: ResumeTemplate }) {
 
   if (tpl.style === "minimal") {
     return (
-      <header style={{ display: "flex", gap: 16, alignItems: "center", marginBottom: 18 }}>
+      <header style={{ display: "flex", gap: 20, alignItems: "center", marginBottom: 24 }}>
         {photo && (
           <img
             src={photo}
             alt=""
-            style={{ width: 80, height: 80, borderRadius: 6, objectFit: "cover", flexShrink: 0 }}
+            style={{ width: 92, height: 92, borderRadius: 6, objectFit: "cover", flexShrink: 0 }}
           />
         )}
         <div style={{ minWidth: 0 }}>
-          <h1 style={{ margin: 0, fontSize: tpl.font.sizeName + 4, fontWeight: 700, letterSpacing: 1 }}>
+          <h1 style={{ margin: 0, fontSize: tpl.font.sizeName + 6, fontWeight: 700, letterSpacing: 1, lineHeight: 1.1 }}>
             {p.fullName}
           </h1>
-          {p.title && <p style={{ margin: "2px 0 6px", color: tpl.mutedText, fontWeight: 300 }}>{p.title}</p>}
+          {p.title && <p style={{ margin: "8px 0 12px", color: tpl.mutedText, fontWeight: 400, fontSize: tpl.font.sizeBase + 2, letterSpacing: 0.5 }}>{p.title}</p>}
           {!!contact.length && (
-            <p style={{ margin: 0, color: tpl.mutedText, fontSize: 11 }}>{contact.join("   ·   ")}</p>
+            <p style={{ margin: 0, color: tpl.mutedText, fontSize: 11, lineHeight: 1.6 }}>{contact.join("   ·   ")}</p>
           )}
         </div>
       </header>
     );
   }
 
-  // ats-banner & ats-classic: text-only header
   return (
-    <header style={{ marginBottom: 14, textAlign: tpl.style === "ats-classic" ? "center" : "left" }}>
+    <header style={{ marginBottom: 22, textAlign: tpl.style === "ats-classic" ? "center" : "left" }}>
       <h1
         style={{
           margin: 0,
-          fontSize: tpl.font.sizeName + 6,
+          fontSize: tpl.font.sizeName + 8,
           fontWeight: 800,
-          letterSpacing: 1,
+          letterSpacing: 1.5,
           textTransform: "uppercase",
+          lineHeight: 1.1,
         }}
       >
         {p.fullName}
@@ -210,9 +210,10 @@ function Header({ data, tpl }: { data: ResumeData; tpl: ResumeTemplate }) {
       {p.title && (
         <p
           style={{
-            margin: "2px 0 4px",
+            margin: "10px 0 10px",
             color: tpl.mutedText,
             fontWeight: 600,
+            fontSize: tpl.font.sizeBase + 2,
             textTransform: tpl.style === "ats-banner" ? "uppercase" : "none",
             letterSpacing: 0.5,
           }}
@@ -221,9 +222,9 @@ function Header({ data, tpl }: { data: ResumeData; tpl: ResumeTemplate }) {
         </p>
       )}
       {!!contact.length && (
-        <p style={{ margin: 0, color: tpl.mutedText, fontSize: 11 }}>{contact.join(" | ")}</p>
+        <p style={{ margin: 0, color: tpl.mutedText, fontSize: 11, lineHeight: 1.7 }}>{contact.join("  |  ")}</p>
       )}
-      <hr style={{ border: 0, borderTop: `1.5px solid ${tpl.divider}`, marginTop: 8 }} />
+      <hr style={{ border: 0, borderTop: `1.5px solid ${tpl.divider}`, marginTop: 14 }} />
     </header>
   );
 }
