@@ -265,7 +265,8 @@ function AdminPage() {
                 </div>
                 <Field label="Currency" value={settings.payment.currency} onChange={(v) => update("payment", { ...settings.payment, currency: v })} />
               </div>
-              <Field label="UPI ID" value={settings.payment.upiId} onChange={(v) => update("payment", { ...settings.payment, upiId: v })} placeholder="yourname@upi" />
+              <Field label="UPI Pay Link (recommended — prefilled amount)" value={settings.payment.upiLink} onChange={(v) => update("payment", { ...settings.payment, upiLink: v })} placeholder="upi://pay?pa=you@upi&pn=Brand&am=49&cu=INR" />
+              <Field label="UPI ID (fallback if no link)" value={settings.payment.upiId} onChange={(v) => update("payment", { ...settings.payment, upiId: v })} placeholder="yourname@upi" />
 
               <div className="space-y-2">
                 <Label>QR Code Image</Label>
