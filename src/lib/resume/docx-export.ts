@@ -43,7 +43,6 @@ export async function exportDocx(data: ResumeData, selectedSections: SectionKey[
                   transformation: { width: 90, height: 90 },
                   type: "png",
                 } as unknown as ConstructorParameters<typeof ImageRun>[0]),
-                }),
               ],
             }),
           );
