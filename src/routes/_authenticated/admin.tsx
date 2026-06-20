@@ -61,7 +61,7 @@ function AdminPage() {
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState<TabKey>("overview");
   const [stats, setStats] = useState<Stats>({ users: 0, resumes: 0, downloads: 0, admins: 0, pending: 0 });
-  const [usersList, setUsersList] = useState<Array<{ id: string; email: string; full_name: string; created_at: string }>>([]);
+  const [usersList, setUsersList] = useState<AdminUser[]>([]);
   const [requests, setRequests] = useState<PaymentReq[]>([]);
   const [reqFilter, setReqFilter] = useState<"pending" | "approved" | "rejected" | "all">("pending");
   const [reqSearch, setReqSearch] = useState("");
