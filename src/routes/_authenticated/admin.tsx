@@ -237,7 +237,7 @@ function AdminPage() {
                         <p>UPI: <span className="font-mono text-foreground">{r.upi_id || "—"}</span></p>
                         <p>UTR: <span className="font-mono text-foreground">{r.transaction_id || "—"}</span></p>
                         <p>₹{r.amount} · {new Date(r.created_at).toLocaleString()}</p>
-                        <p className="truncate">Resume: {r.resume_name || r.resume_id || "—"}</p>
+                        <p className="truncate text-[11px] text-muted-foreground">Resume ID: <span className="font-mono">{r.resume_id?.slice(0, 8) || "—"}</span></p>
                       </div>
                       {r.screenshot_url && (
                         <img src={r.screenshot_url} alt="screenshot" className="h-24 w-full rounded border object-cover" />
