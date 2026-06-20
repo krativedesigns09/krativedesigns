@@ -407,7 +407,7 @@ function AdminPage() {
               <Row k="UPI ID" v={viewing.upi_id ?? "—"} />
               <Row k="Transaction ID" v={viewing.transaction_id ?? "—"} mono />
               <Row k="Amount" v={`₹${viewing.amount}`} />
-              <Row k="Resume" v={viewing.resume_name || viewing.resume_id || "—"} />
+              <Row k="Resume ID" v={viewing.resume_id?.slice(0, 12) || "—"} mono />
               <Row k="Submitted" v={new Date(viewing.created_at).toLocaleString()} />
               <Row k="Status" v={viewing.status} />
               {viewing.notes && <div className="rounded border bg-muted/30 p-2 text-xs"><strong>Notes:</strong> {viewing.notes}</div>}
