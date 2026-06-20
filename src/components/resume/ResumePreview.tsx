@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import type { ResumeData, SectionKey } from "@/lib/resume/types";
 import { formatDateRange, visibleSections } from "@/lib/resume/helpers";
 import { getTemplate, type ResumeTemplate } from "@/lib/resume/template-config";
