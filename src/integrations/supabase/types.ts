@@ -92,6 +92,9 @@ export type Database = {
           email: string | null
           full_name: string | null
           id: string
+          last_login_at: string | null
+          login_count: number
+          provider: string | null
           updated_at: string
         }
         Insert: {
@@ -100,6 +103,9 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id: string
+          last_login_at?: string | null
+          login_count?: number
+          provider?: string | null
           updated_at?: string
         }
         Update: {
@@ -108,6 +114,9 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id?: string
+          last_login_at?: string | null
+          login_count?: number
+          provider?: string | null
           updated_at?: string
         }
         Relationships: []
