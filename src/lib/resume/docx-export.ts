@@ -28,13 +28,44 @@ export async function exportDocx(data: ResumeData, selectedSections: SectionKey[
   const children: InstanceType<typeof Paragraph>[] = [];
 
   if (p.fullName.trim()) {
+    // Photo (if template supports it and user provided one)
+    if (tpl.supportsPhoto && p.photo) {
+      try {
+        const bytes = await dataUrlToBytes(p.photo);
+        if (bytes) {
+          children.push(
+            new Paragraph({
+              alignment: AlignmentType.LEFT,
+              spacing: { after: 120 },
+              children: [
+                new ImageRun({
+                  data: bytes,
+                  transformation: { width: 90, height: 90 },
+                  // @ts-expect-error type accepted at runtime
+                  type: "png",
+                }),
+              ],
+            }),
+          );
+        }
+      } catch {
+        // ignore image failure — keep export resilient
+      }
+    }
     children.push(
       new Paragraph({
-        children: [new TextRun({ text: p.fullName, bold: true, size: 36 })],
+        spacing: { after: 80 },
+        children: [new TextRun({ text: p.fullName, bold: true, size: 40 })],
         alignment: AlignmentType.LEFT,
       }),
     );
-    if (p.title) children.push(new Paragraph({ children: [new TextRun({ text: p.title, color: "555555" })] }));
+    if (p.title)
+      children.push(
+        new Paragraph({
+          spacing: { after: 80 },
+          children: [new TextRun({ text: p.title, color: "555555", size: 24 })],
+        }),
+      );
     const contactItems = [p.email, p.phone, p.address, p.linkedin, p.github, p.portfolio].filter(Boolean);
     if (contactItems.length)
       children.push(new Paragraph({ children: [new TextRun({ text: contactItems.join("  •  "), color: "555555", size: 18 })] }));
