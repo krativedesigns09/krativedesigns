@@ -50,6 +50,7 @@ export const defaultSettings: SiteSettings = {
     amount: 49,
     currency: "INR",
     upiId: "",
+    upiLink: "",
     qrImageUrl: "",
     instructions:
       "Pay the amount shown above using any UPI app (PhonePe, Google Pay, Paytm, BHIM). After paying, click \"I Have Made Payment\" and submit your Transaction ID (UTR) for verification.",
