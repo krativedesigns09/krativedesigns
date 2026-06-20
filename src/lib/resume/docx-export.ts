@@ -18,10 +18,11 @@ const sectionTitleMap: Record<SectionKey, string> = {
   social: "Links",
 };
 
-export async function exportDocx(data: ResumeData, selectedSections: SectionKey[]) {
+export async function exportDocx(data: ResumeData, selectedSections: SectionKey[], templateId?: string) {
   const docx = await import("docx");
   const { saveAs } = await import("file-saver");
-  const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, BorderStyle } = docx;
+  const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, BorderStyle, ImageRun } = docx;
+  const tpl = getTemplate(templateId);
 
   const p = data.personal;
   const children: InstanceType<typeof Paragraph>[] = [];
