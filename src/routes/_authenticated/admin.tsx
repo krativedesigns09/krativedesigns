@@ -159,22 +159,28 @@ function AdminPage() {
   return (
     <div className="min-h-dvh bg-background">
       <header className="sticky top-0 z-30 border-b bg-background/80 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
-          <div className="flex items-center gap-3">
-            <Button asChild variant="ghost" size="sm"><Link to="/dashboard"><ArrowLeft className="mr-1 h-4 w-4" />Back</Link></Button>
-            <h1 className="font-semibold">Admin Dashboard</h1>
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:px-4">
+          <div className="flex min-w-0 items-center gap-2">
+            <Button asChild variant="ghost" size="sm" className="px-2"><Link to="/dashboard"><ArrowLeft className="h-4 w-4" /></Link></Button>
+            <h1 className="truncate text-sm font-semibold sm:text-base">Admin</h1>
+            {stats.pending > 0 && (
+              <Badge variant="destructive" className="h-5 shrink-0 gap-1 px-1.5">
+                <Bell className="h-3 w-3" />{stats.pending}
+              </Badge>
+            )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
             <ThemeToggle />
             <Button size="sm" onClick={save} disabled={saving}>
-              {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-              Save changes
+              {saving ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Save className="mr-1.5 h-4 w-4" />}
+              <span className="hidden sm:inline">Save changes</span>
+              <span className="sm:hidden">Save</span>
             </Button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+      <main className="mx-auto grid max-w-7xl gap-4 px-3 py-4 sm:px-4 sm:py-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-6">
         {/* Sidebar */}
         <aside className="lg:sticky lg:top-20 lg:self-start">
           <nav className="flex flex-row overflow-x-auto rounded-xl border bg-card p-2 lg:flex-col lg:gap-1 lg:overflow-visible">
