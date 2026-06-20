@@ -71,6 +71,7 @@ function PaymentGate() {
   }, [resumeId, user]);
 
   const upiLink = useMemo(() => {
+    if (p.upiLink) return p.upiLink;
     if (!p.upiId) return "";
     return `upi://pay?pa=${encodeURIComponent(p.upiId)}&pn=${encodeURIComponent(settings.brand.name)}&am=${p.amount}&cu=${p.currency}&tn=${encodeURIComponent("Resume " + resumeId.slice(0, 6))}`;
   }, [p, settings.brand.name, resumeId]);
