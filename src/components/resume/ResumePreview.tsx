@@ -90,23 +90,35 @@ export function ResumePreview({ data, selectedSections, templateId, thumbnail }:
 }
 
 function ResponsiveA4({ children }: { children: React.ReactNode }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const calc = () => {
+      const w = el.clientWidth;
+      setScale(Math.min(1, w / A4_WIDTH_PX));
+    };
+    calc();
+    const ro = new ResizeObserver(calc);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   return (
-    <div className="w-full overflow-hidden">
+    <div ref={wrapRef} className="w-full">
       <div
-        className="mx-auto origin-top"
         style={{
-          width: A4_WIDTH_PX,
-          // CSS-only scale-to-fit using container queries fallback via max-width media.
-          // We rely on outer wrapper width — see inline style block below.
+          width: A4_WIDTH_PX * scale,
+          height: A4_HEIGHT_PX * scale,
+          margin: "0 auto",
+          overflow: "hidden",
         }}
       >
-        <style>{`
-          @media (max-width: 840px) {
-            #resume-preview-root { transform: scale(calc((100vw - 32px) / ${A4_WIDTH_PX})); transform-origin: top left; }
-            #resume-preview-root-wrap { height: calc(${A4_HEIGHT_PX}px * ((100vw - 32px) / ${A4_WIDTH_PX})); }
-          }
-        `}</style>
-        <div id="resume-preview-root-wrap">{children}</div>
+        <div style={{ transform: `scale(${scale})`, transformOrigin: "top left", width: A4_WIDTH_PX }}>
+          {children}
+        </div>
       </div>
     </div>
   );
