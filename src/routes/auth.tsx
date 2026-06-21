@@ -33,11 +33,11 @@ function AuthPage() {
     if (!authLoading && user) navigate({ to: "/dashboard" });
   }, [user, authLoading, navigate]);
 
-  const handleGoogle = async () => {
+  const handleOAuth = async (provider: "google" | "apple") => {
     setLoading(true);
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/dashboard" });
+    const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin + "/dashboard" });
     if (result.error) {
-      toast.error(result.error.message || "Google sign-in failed");
+      toast.error(result.error.message || `${provider} sign-in failed`);
       setLoading(false);
       return;
     }
