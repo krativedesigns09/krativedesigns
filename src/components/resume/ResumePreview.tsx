@@ -91,14 +91,20 @@ export function ResumePreview({ data, selectedSections, templateId, thumbnail }:
 
 function ResponsiveA4({ children }: { children: React.ReactNode }) {
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
+  // Initialise scale from window width so the first paint already fits the viewport
+  // (avoids a one-frame horizontal overflow on mobile).
+  const [scale, setScale] = useState(() => {
+    if (typeof window === "undefined") return 1;
+    const w = Math.min(window.innerWidth - 32, A4_WIDTH_PX);
+    return Math.min(1, Math.max(0.2, w / A4_WIDTH_PX));
+  });
 
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
     const calc = () => {
       const w = el.clientWidth;
-      setScale(Math.min(1, w / A4_WIDTH_PX));
+      if (w > 0) setScale(Math.min(1, w / A4_WIDTH_PX));
     };
     calc();
     const ro = new ResizeObserver(calc);
@@ -107,11 +113,12 @@ function ResponsiveA4({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div ref={wrapRef} className="w-full">
+    <div ref={wrapRef} className="w-full max-w-full overflow-hidden">
       <div
         style={{
           width: A4_WIDTH_PX * scale,
           height: A4_HEIGHT_PX * scale,
+          maxWidth: "100%",
           margin: "0 auto",
           overflow: "hidden",
         }}
