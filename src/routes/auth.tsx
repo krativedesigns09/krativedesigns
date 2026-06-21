@@ -76,9 +76,13 @@ function AuthPage() {
           <CardDescription>Sign in to save and manage your resumes.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Button variant="outline" className="w-full" onClick={handleGoogle} disabled={loading}>
+          <Button variant="outline" className="w-full" onClick={() => handleOAuth("google")} disabled={loading}>
             {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
             Continue with Google
+          </Button>
+          <Button variant="outline" className="w-full" onClick={() => handleOAuth("apple")} disabled={loading}>
+            {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            Continue with Apple
           </Button>
           <div className="relative">
             <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
