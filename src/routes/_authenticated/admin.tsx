@@ -487,9 +487,9 @@ function FieldArea({ label, value, onChange, rows = 3 }: { label: string; value:
 }
 function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
-    <div className="flex items-center justify-between rounded-lg border p-3">
-      <Label className="cursor-pointer">{label}</Label>
-      <Switch checked={value} onCheckedChange={onChange} />
+    <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
+      <Label className="min-w-0 flex-1 cursor-pointer text-sm leading-snug">{label}</Label>
+      <Switch checked={value} onCheckedChange={onChange} className="shrink-0" />
     </div>
   );
 }

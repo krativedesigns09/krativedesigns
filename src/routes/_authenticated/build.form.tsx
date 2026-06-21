@@ -82,7 +82,7 @@ function BuildForm() {
               </DrawerTrigger>
               <DrawerContent className="max-h-[92dvh]">
                 <DrawerHeader><DrawerTitle>Live preview</DrawerTitle></DrawerHeader>
-                <div className="overflow-auto p-4">
+                <div className="overflow-hidden p-2">
                   <ResumePreview data={data} selectedSections={orderedKeys} />
                 </div>
               </DrawerContent>
