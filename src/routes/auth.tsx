@@ -33,11 +33,11 @@ function AuthPage() {
     if (!authLoading && user) navigate({ to: "/dashboard" });
   }, [user, authLoading, navigate]);
 
-  const handleGoogle = async () => {
+  const handleOAuth = async (provider: "google" | "apple") => {
     setLoading(true);
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/dashboard" });
+    const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin + "/dashboard" });
     if (result.error) {
-      toast.error(result.error.message || "Google sign-in failed");
+      toast.error(result.error.message || `${provider} sign-in failed`);
       setLoading(false);
       return;
     }
@@ -76,9 +76,13 @@ function AuthPage() {
           <CardDescription>Sign in to save and manage your resumes.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Button variant="outline" className="w-full" onClick={handleGoogle} disabled={loading}>
+          <Button variant="outline" className="w-full" onClick={() => handleOAuth("google")} disabled={loading}>
             {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
             Continue with Google
+          </Button>
+          <Button variant="outline" className="w-full" onClick={() => handleOAuth("apple")} disabled={loading}>
+            {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            Continue with Apple
           </Button>
           <div className="relative">
             <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>

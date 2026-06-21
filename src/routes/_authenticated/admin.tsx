@@ -149,8 +149,9 @@ function AdminPage() {
   const filteredRequests = useMemo(() => {
     const q = reqSearch.trim().toLowerCase();
     if (!q) return requests;
+    // Privacy: search only payment-related fields. Never resume content/name.
     return requests.filter((r) =>
-      [r.full_name, r.email, r.transaction_id ?? "", r.upi_id ?? "", r.resume_name ?? ""].some((v) => v.toLowerCase().includes(q)),
+      [r.full_name, r.email, r.transaction_id ?? "", r.upi_id ?? ""].some((v) => v.toLowerCase().includes(q)),
     );
   }, [requests, reqSearch]);
 

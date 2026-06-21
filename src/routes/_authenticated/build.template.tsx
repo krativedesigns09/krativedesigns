@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { ResumePreview } from "@/components/resume/ResumePreview";
+import { TemplateThumbnail } from "@/components/resume/TemplateThumbnail";
 import { useResumeStore } from "@/lib/resume/store";
 import { templateList, type TemplateId } from "@/lib/resume/template-config";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -23,7 +23,8 @@ export const Route = createFileRoute("/_authenticated/build/template")({
 function TemplatePicker() {
   const hydrated = useHydrated();
   const navigate = useNavigate();
-  const { data, selectedSections, templateId, setTemplateId } = useResumeStore();
+  const { selectedSections: _ss, templateId, setTemplateId } = useResumeStore();
+  void _ss;
 
   if (!hydrated) return <div className="grid min-h-dvh place-items-center text-muted-foreground">Loading…</div>;
 
@@ -49,7 +50,7 @@ function TemplatePicker() {
           </p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {templateList.map((t) => {
             const selected = templateId === t.id;
             return (
@@ -57,28 +58,28 @@ function TemplatePicker() {
                 key={t.id}
                 onClick={() => pick(t.id)}
                 className={cn(
-                  "cursor-pointer overflow-hidden transition hover:shadow-md",
+                  "cursor-pointer overflow-hidden p-2 transition hover:shadow-md sm:p-3",
                   selected && "ring-2 ring-primary",
                 )}
               >
                 <div className="relative">
-                  <ResumePreview data={data} selectedSections={selectedSections} templateId={t.id} thumbnail />
+                  <TemplateThumbnail tpl={t} />
                   {selected && (
-                    <div className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-primary text-primary-foreground shadow">
-                      <Check className="h-4 w-4" />
+                    <div className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground shadow">
+                      <Check className="h-3.5 w-3.5" />
                     </div>
                   )}
                 </div>
-                <div className="space-y-1 p-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-semibold">{t.name}</p>
+                <div className="space-y-1 pt-2">
+                  <div className="flex items-center justify-between gap-1.5">
+                    <p className="truncate text-xs font-semibold sm:text-sm">{t.name}</p>
                     {t.supportsPhoto ? (
-                      <Badge variant="secondary" className="text-[10px]">Photo</Badge>
+                      <Badge variant="secondary" className="shrink-0 text-[9px] sm:text-[10px]">Photo</Badge>
                     ) : (
-                      <Badge variant="outline" className="text-[10px]">ATS</Badge>
+                      <Badge variant="outline" className="shrink-0 text-[9px] sm:text-[10px]">ATS</Badge>
                     )}
                   </div>
-                  <p className="text-xs text-muted-foreground">{t.description}</p>
+                  <p className="line-clamp-2 text-[10px] leading-snug text-muted-foreground sm:text-xs">{t.description}</p>
                 </div>
               </Card>
             );
