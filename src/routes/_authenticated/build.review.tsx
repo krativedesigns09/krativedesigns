@@ -87,7 +87,7 @@ function Review() {
             </div>
             <DownloadButtons />
           </div>
-          <div className="overflow-auto rounded-2xl border bg-muted/20 p-4">
+          <div className="overflow-hidden rounded-2xl border bg-muted/20 p-2 sm:p-4">
             <ResumePreview data={data} selectedSections={selectedSections} templateId={templateId} />
           </div>
         </section>
