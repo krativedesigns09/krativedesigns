@@ -14,14 +14,41 @@ const SettingsContext = createContext<Ctx>({
   refresh: async () => {},
 });
 
+// Deep-merge so new fields added to defaultSettings survive
+// when the DB still has the old (partial) settings blob.
+function deepMerge<T extends object>(base: T, override: Partial<T>): T {
+  const result = { ...base } as T;
+  for (const key in override) {
+    const baseVal = (base as Record<string, unknown>)[key];
+    const overVal = (override as Record<string, unknown>)[key];
+    if (
+      overVal !== undefined &&
+      typeof baseVal === "object" && baseVal !== null && !Array.isArray(baseVal) &&
+      typeof overVal === "object" && overVal !== null && !Array.isArray(overVal)
+    ) {
+      (result as Record<string, unknown>)[key] = deepMerge(
+        baseVal as object,
+        overVal as Partial<object>,
+      );
+    } else if (overVal !== undefined) {
+      (result as Record<string, unknown>)[key] = overVal;
+    }
+  }
+  return result;
+}
+
 export function SiteSettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<SiteSettings>(defaultSettings);
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
-    const { data } = await supabase.from("site_settings").select("settings").eq("id", 1).maybeSingle();
+    const { data } = await supabase
+      .from("site_settings")
+      .select("settings")
+      .eq("id", 1)
+      .maybeSingle();
     if (data?.settings) {
-      setSettings({ ...defaultSettings, ...(data.settings as Partial<SiteSettings>) } as SiteSettings);
+      setSettings(deepMerge(defaultSettings, data.settings as Partial<SiteSettings>));
     }
     setLoading(false);
   };
