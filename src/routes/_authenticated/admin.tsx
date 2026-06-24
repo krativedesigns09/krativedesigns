@@ -428,4 +428,243 @@ function AdminPage() {
             </div>
           )}
 
-          {tab === "requests" 
+             {tab === "requests" && (
+            <SectionCard title="Payment Requests" desc="Review user payment submissions.">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative flex-1 min-w-[200px]">
+                  <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input className="pl-8" placeholder="Search by name, UPI, UTR, email…" value={reqSearch} onChange={(e) => setReqSearch(e.target.value)} />
+                </div>
+                {(["pending", "approved", "rejected", "all"] as const).map((f) => (
+                  <Button key={f} size="sm" variant={reqFilter === f ? "default" : "outline"} onClick={() => setReqFilter(f)}>{f}</Button>
+                ))}
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {filteredRequests.map((r) => (
+                  <Card key={r.id} className="overflow-hidden">
+                    <CardContent className="space-y-2 p-4 text-sm">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold">{r.full_name}</p>
+                          <p className="truncate text-xs text-muted-foreground">{r.email}{r.phone ? ` · ${r.phone}` : ""}</p>
+                        </div>
+                        <Badge variant={r.status === "approved" ? "default" : r.status === "rejected" ? "destructive" : "secondary"}>{r.status}</Badge>
+                      </div>
+                      <div className="space-y-0.5 text-xs text-muted-foreground">
+                        <p>UPI: <span className="font-mono text-foreground">{r.upi_id || "—"}</span></p>
+                        <p>UTR: <span className="font-mono text-foreground">{r.transaction_id || "—"}</span></p>
+                        <p>₹{r.amount} · {new Date(r.created_at).toLocaleString()}</p>
+                        <p className="truncate text-[11px]">Resume ID: <span className="font-mono">{r.resume_id?.slice(0, 8) || "—"}</span></p>
+                      </div>
+                      {r.screenshot_url && (
+                        <img src={r.screenshot_url} alt="screenshot" className="h-24 w-full rounded border object-cover" />
+                      )}
+                      <Button size="sm" variant="outline" className="w-full" onClick={() => setViewing(r)}>
+                        <Eye className="mr-1 h-3.5 w-3.5" />Review
+                      </Button>
+                    </CardContent>
+                  </Card>
+                ))}
+                {filteredRequests.length === 0 && (
+                  <p className="col-span-full p-6 text-center text-sm text-muted-foreground">No requests.</p>
+                )}
+              </div>
+            </SectionCard>
+          )}
+
+          {tab === "payment" && (
+            <SectionCard title="Payment Settings" desc="Configure the paywall, UPI ID, QR code and instructions.">
+              <Toggle label="Payment System (require payment before download)" value={settings.payment.enabled} onChange={(v) => update("payment", { ...settings.payment, enabled: v })} />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <Label>Amount</Label>
+                  <Input type="number" value={settings.payment.amount} onChange={(e) => update("payment", { ...settings.payment, amount: Number(e.target.value) })} />
+                </div>
+                <Field label="Currency" value={settings.payment.currency} onChange={(v) => update("payment", { ...settings.payment, currency: v })} />
+              </div>
+              <Field label="UPI Pay Link" value={settings.payment.upiLink} onChange={(v) => update("payment", { ...settings.payment, upiLink: v })} placeholder="upi://pay?pa=you@upi&pn=Brand&am=49&cu=INR" />
+              <Field label="UPI ID (fallback)" value={settings.payment.upiId} onChange={(v) => update("payment", { ...settings.payment, upiId: v })} placeholder="yourname@upi" />
+              <div className="space-y-2">
+                <Label>QR Code Image</Label>
+                {settings.payment.qrImageUrl ? (
+                  <div className="relative inline-block rounded-lg border bg-muted/30 p-3">
+                    <img src={settings.payment.qrImageUrl} alt="QR" className="h-40 w-40 object-contain" />
+                    <button type="button" onClick={() => update("payment", { ...settings.payment, qrImageUrl: "" })} className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-destructive text-destructive-foreground shadow">
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                ) : (
+                  <div onClick={() => qrInputRef.current?.click()} className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed border-muted-foreground/30 p-6 text-center text-muted-foreground hover:border-primary/50">
+                    <ImageIcon className="h-8 w-8" />
+                    <p className="text-sm font-medium">{qrUploading ? "Uploading…" : "Click to upload QR (PNG/JPG, max 2MB)"}</p>
+                  </div>
+                )}
+                <input ref={qrInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => uploadQr(e.target.files?.[0] ?? null)} />
+                <p className="text-xs text-muted-foreground">Customers will scan this QR on the payment page.</p>
+              </div>
+              <FieldArea label="Payment instructions" value={settings.payment.instructions} onChange={(v) => update("payment", { ...settings.payment, instructions: v })} rows={4} />
+              <FieldArea label="Help contact note" value={settings.payment.contactNote} onChange={(v) => update("payment", { ...settings.payment, contactNote: v })} rows={2} />
+            </SectionCard>
+          )}
+
+          {tab === "users" && (
+            <SectionCard title={`Users (${usersList.length})`} desc="Registered users — auth method, sign-in activity.">
+              <div className="grid gap-2 sm:grid-cols-2">
+                {usersList.map((u) => (
+                  <div key={u.id} className="rounded-lg border p-3 text-sm">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">{u.full_name || "(no name)"}</p>
+                        <p className="truncate text-xs text-muted-foreground">{u.email}</p>
+                      </div>
+                      <Badge variant="outline" className="shrink-0 text-[10px] capitalize">{u.provider || "email"}</Badge>
+                    </div>
+                    <div className="mt-2 grid grid-cols-2 gap-1 text-[11px] text-muted-foreground">
+                      <span>Joined: {new Date(u.created_at).toLocaleDateString()}</span>
+                      <span>Logins: {u.login_count ?? 0}</span>
+                      <span className="col-span-2">Last seen: {u.last_login_at ? new Date(u.last_login_at).toLocaleString() : "—"}</span>
+                    </div>
+                  </div>
+                ))}
+                {usersList.length === 0 && <p className="col-span-full p-6 text-center text-sm text-muted-foreground">No users yet.</p>}
+              </div>
+            </SectionCard>
+          )}
+
+          {tab === "brand" && (
+            <SectionCard title="Branding" desc="Site name and tagline used across the app.">
+              <Field label="Brand name" value={settings.brand.name} onChange={(v) => update("brand", { ...settings.brand, name: v })} />
+              <Field label="Tagline" value={settings.brand.tagline} onChange={(v) => update("brand", { ...settings.brand, tagline: v })} />
+            </SectionCard>
+          )}
+
+          {tab === "donation" && (
+            <SectionCard title="Donation Popup" desc="Optional post-download support prompt.">
+              <Toggle label="Show donation popup after download" value={settings.donation.enabled} onChange={(v) => update("donation", { ...settings.donation, enabled: v })} />
+              <Field label="Popup title" value={settings.donation.title} onChange={(v) => update("donation", { ...settings.donation, title: v })} />
+              <FieldArea label="Popup message" value={settings.donation.message} onChange={(v) => update("donation", { ...settings.donation, message: v })} />
+              <Field label="Support button text" value={settings.donation.buttonText} onChange={(v) => update("donation", { ...settings.donation, buttonText: v })} />
+              <Field label="Dismiss button text" value={settings.donation.dismissText} onChange={(v) => update("donation", { ...settings.donation, dismissText: v })} />
+              <Field label="Paytm payment URL" value={settings.donation.paytmUrl} onChange={(v) => update("donation", { ...settings.donation, paytmUrl: v })} />
+              <Field label="Donation UPI ID" value={settings.donation.upiId} onChange={(v) => update("donation", { ...settings.donation, upiId: v })} />
+              <Field label="Donation QR URL" value={settings.donation.qrImageUrl} onChange={(v) => update("donation", { ...settings.donation, qrImageUrl: v })} />
+            </SectionCard>
+          )}
+
+          {tab === "ads" && (
+            <SectionCard title="AdSense" desc="Publisher ID, per-page toggles, and per-slot ad unit IDs.">
+              <Field label="AdSense Publisher ID" value={settings.ads.publisherId} onChange={(v) => update("ads", { ...settings.ads, publisherId: v })} placeholder="ca-pub-XXXXXXXX" />
+              <FieldArea label="Auto Ads code (script tag)" value={settings.ads.autoAdsCode} onChange={(v) => update("ads", { ...settings.ads, autoAdsCode: v })} />
+              <p className="pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Page toggles</p>
+              <Toggle label="Homepage ads" value={settings.ads.homepageEnabled} onChange={(v) => update("ads", { ...settings.ads, homepageEnabled: v })} />
+              <Toggle label="Resume page ads" value={settings.ads.resumeEnabled} onChange={(v) => update("ads", { ...settings.ads, resumeEnabled: v })} />
+              <Toggle label="Resources page ads" value={settings.ads.resourcesPageEnabled} onChange={(v) => update("ads", { ...settings.ads, resourcesPageEnabled: v })} />
+              <Toggle label="FAQ page ads" value={settings.ads.faqPageEnabled} onChange={(v) => update("ads", { ...settings.ads, faqPageEnabled: v })} />
+              <Toggle label="Footer ads" value={settings.ads.footerEnabled} onChange={(v) => update("ads", { ...settings.ads, footerEnabled: v })} />
+              <p className="pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Device toggles</p>
+              <Toggle label="Show on mobile" value={settings.ads.mobileEnabled} onChange={(v) => update("ads", { ...settings.ads, mobileEnabled: v })} />
+              <Toggle label="Show on desktop" value={settings.ads.desktopEnabled} onChange={(v) => update("ads", { ...settings.ads, desktopEnabled: v })} />
+              <p className="pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Ad unit IDs (optional — leave blank to let Auto Ads decide)</p>
+              <Field label="Header / top ad unit" value={settings.ads.headerAdUnit} onChange={(v) => update("ads", { ...settings.ads, headerAdUnit: v })} placeholder="1234567890" />
+              <Field label="In-content ad unit" value={settings.ads.inContentAdUnit} onChange={(v) => update("ads", { ...settings.ads, inContentAdUnit: v })} placeholder="1234567890" />
+              <Field label="Footer ad unit" value={settings.ads.footerAdUnit} onChange={(v) => update("ads", { ...settings.ads, footerAdUnit: v })} placeholder="1234567890" />
+            </SectionCard>
+          )}
+
+          {tab === "seo" && (
+            <>
+              <SectionCard title="SEO" desc="Meta tags, analytics ID, and canonical URL settings.">
+                <Field label="Site title" value={settings.seo.title} onChange={(v) => update("seo", { ...settings.seo, title: v })} />
+                <FieldArea label="Meta description" value={settings.seo.description} onChange={(v) => update("seo", { ...settings.seo, description: v })} />
+                <Field label="Keywords (comma-separated)" value={settings.seo.keywords} onChange={(v) => update("seo", { ...settings.seo, keywords: v })} />
+                <Field label="Site URL (for canonical links & schema)" value={settings.seo.siteUrl} onChange={(v) => update("seo", { ...settings.seo, siteUrl: v })} placeholder="https://yourdomain.com" />
+                <Field label="Default OG image URL" value={settings.seo.ogImage} onChange={(v) => update("seo", { ...settings.seo, ogImage: v })} placeholder="https://..." />
+                <Field label="Google Analytics ID" value={settings.analytics.googleAnalyticsId} onChange={(v) => update("analytics", { googleAnalyticsId: v })} placeholder="G-XXXXXXXX" />
+              </SectionCard>
+              <SectionCard title="Organisation" desc="Powers the schema.org Organisation structured data. Helps Google show your brand in search results.">
+                <Field label="Organisation name" value={settings.organization.name} onChange={(v) => update("organization", { ...settings.organization, name: v })} />
+                <Field label="Organisation URL" value={settings.organization.url} onChange={(v) => update("organization", { ...settings.organization, url: v })} placeholder="https://yourdomain.com" />
+                <Field label="Logo URL (absolute, e.g. https://yourdomain.com/logo.png)" value={settings.organization.logoUrl} onChange={(v) => update("organization", { ...settings.organization, logoUrl: v })} />
+                <Field label="Twitter handle (without @)" value={settings.organization.twitterHandle} onChange={(v) => update("organization", { ...settings.organization, twitterHandle: v })} placeholder="yourhandle" />
+                <Field label="Facebook page URL" value={settings.organization.facebookUrl} onChange={(v) => update("organization", { ...settings.organization, facebookUrl: v })} placeholder="https://facebook.com/..." />
+                <Field label="LinkedIn page URL" value={settings.organization.linkedinUrl} onChange={(v) => update("organization", { ...settings.organization, linkedinUrl: v })} placeholder="https://linkedin.com/company/..." />
+              </SectionCard>
+            </>
+          )}
+
+          {tab === "content" && (
+            <SectionCard title="Content Pages" desc="Editable legal and informational pages.">
+              <FieldArea label="About page" value={settings.content.about} onChange={(v) => update("content", { ...settings.content, about: v })} rows={5} />
+              <FieldArea label="Privacy policy" value={settings.content.privacy} onChange={(v) => update("content", { ...settings.content, privacy: v })} rows={8} />
+              <FieldArea label="Terms of service" value={settings.content.terms} onChange={(v) => update("content", { ...settings.content, terms: v })} rows={8} />
+              <FieldArea label="Disclaimer" value={settings.content.disclaimer} onChange={(v) => update("content", { ...settings.content, disclaimer: v })} rows={4} />
+              <Field label="Contact email" value={settings.content.contactEmail} onChange={(v) => update("content", { ...settings.content, contactEmail: v })} />
+            </SectionCard>
+          )}
+
+          {tab === "features" && (
+            <SectionCard title="Feature Toggles" desc="Enable or disable optional features.">
+              <Toggle label="Resume history" value={settings.features.resumeHistory} onChange={(v) => update("features", { ...settings.features, resumeHistory: v })} />
+              <Toggle label="Auto-save drafts" value={settings.features.autoSave} onChange={(v) => update("features", { ...settings.features, autoSave: v })} />
+              <Toggle label="Feedback system" value={settings.features.feedback} onChange={(v) => update("features", { ...settings.features, feedback: v })} />
+            </SectionCard>
+          )}
+
+          {tab === "announce" && (
+            <SectionCard title="Announcement Banner" desc="Site-wide notice shown to all visitors. Users can dismiss it per session.">
+              <Toggle label="Show announcement banner" value={settings.announcement.enabled} onChange={(v) => update("announcement", { ...settings.announcement, enabled: v })} />
+              <FieldArea label="Announcement message" value={settings.announcement.message} onChange={(v) => update("announcement", { ...settings.announcement, message: v })} />
+            </SectionCard>
+          )}
+
+          {/* ── Resources tab ── */}
+          {tab === "resources" && (
+            <div className="space-y-4">
+              {/* Categories */}
+              <SectionCard title="Categories" desc="Organise resources into categories. Categories appear as filter tabs on the Resources page.">
+                <Button size="sm" onClick={openNewCategory}>
+                  <Plus className="mr-1.5 h-4 w-4" />Add Category
+                </Button>
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {categoriesList.map((c) => (
+                    <div key={c.id} className="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm">
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">{c.name}</p>
+                        <p className="truncate font-mono text-xs text-muted-foreground">{c.slug}</p>
+                      </div>
+                      <div className="flex shrink-0 gap-1">
+                        <Button size="sm" variant="ghost" onClick={() => openEditCategory(c)}><Edit className="h-3.5 w-3.5" /></Button>
+                        <Button size="sm" variant="ghost" onClick={() => deleteCategory(c.id)}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+                      </div>
+                    </div>
+                  ))}
+                  {categoriesList.length === 0 && <p className="col-span-full text-sm text-muted-foreground">No categories yet.</p>}
+                </div>
+              </SectionCard>
+
+              {/* Resources list */}
+              <SectionCard title="Resources" desc="Create and manage knowledge base articles. Only 'Published' articles appear on the site.">
+                <Button size="sm" onClick={openNewResource}>
+                  <Plus className="mr-1.5 h-4 w-4" />New Resource
+                </Button>
+                {resourcesLoading ? (
+                  <p className="py-4 text-center text-sm text-muted-foreground">Loading…</p>
+                ) : resourcesList.length === 0 ? (
+                  <p className="py-4 text-center text-sm text-muted-foreground">No resources yet. Create your first one above.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {resourcesList.map((r) => (
+                      <div key={r.id} className="flex items-center gap-3 rounded-lg border p-3 text-sm">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="truncate font-medium">{r.title}</p>
+                            <Badge
+                              variant={r.status === "published" ? "default" : "secondary"}
+                              className="shrink-0 text-[10px]"
+                            >
+                              {r.status}
+                            </Badge>
+                          </div>
+                          <p className="truncate font-mono text-xs text-muted-foreground">/resources/{r.slug}</p>
+                          {r.resource_categories && (
+                            <Badge variant="outline" className="mt-1 text-[
