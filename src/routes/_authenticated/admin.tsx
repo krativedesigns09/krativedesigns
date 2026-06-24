@@ -667,4 +667,353 @@ function AdminPage() {
                           </div>
                           <p className="truncate font-mono text-xs text-muted-foreground">/resources/{r.slug}</p>
                           {r.resource_categories && (
-                            <Badge variant="outline" className="mt-1 text-[
+                            <Badge variant="outline" className="mt-1 text-[10px]">{r.resource_categories.name}</Badge>
+                          )}
+                        </div>
+                        <div className="flex shrink-0 gap-1">
+                          {r.status === "published" && (
+                            <a href={`/resources/${r.slug}`} target="_blank" rel="noreferrer">
+                              <Button size="sm" variant="ghost"><ExternalLink className="h-3.5 w-3.5" /></Button>
+                            </a>
+                          )}
+                          <Button size="sm" variant="ghost" onClick={() => openEditResource(r)}><Edit className="h-3.5 w-3.5" /></Button>
+                          <Button size="sm" variant="ghost" onClick={() => deleteResource(r.id)}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </SectionCard>
+            </div>
+          )}
+
+          {/* ── FAQs tab ── */}
+          {tab === "faqs" && (
+            <SectionCard title="FAQs" desc="Manage frequently asked questions. Set 'Page context' to control where each FAQ appears.">
+              <div className="rounded-lg border bg-muted/20 p-3 text-xs text-muted-foreground">
+                <strong>Page context:</strong> "homepage" shows on the homepage · "faq" shows on /faq · "resources" shows on resource pages · "all" shows everywhere
+              </div>
+              <Button size="sm" onClick={openNewFaq}>
+                <Plus className="mr-1.5 h-4 w-4" />Add FAQ
+              </Button>
+              {faqsLoading ? (
+                <p className="py-4 text-center text-sm text-muted-foreground">Loading…</p>
+              ) : faqsList.length === 0 ? (
+                <p className="py-4 text-center text-sm text-muted-foreground">No FAQs yet. Add your first one above.</p>
+              ) : (
+                <div className="space-y-2">
+                  {faqsList.map((f) => (
+                    <div key={f.id} className="flex items-start gap-3 rounded-lg border p-3 text-sm">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium leading-snug">{f.question}</p>
+                        <div className="mt-1 flex flex-wrap gap-1.5">
+                          <Badge variant="outline" className="text-[10px]">{f.page_context}</Badge>
+                          <Badge variant="secondary" className="text-[10px]">{f.category}</Badge>
+                          {!f.is_active && <Badge variant="destructive" className="text-[10px]">Inactive</Badge>}
+                          <span className="text-[10px] text-muted-foreground">Order: {f.display_order}</span>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 gap-1">
+                        <Button size="sm" variant="ghost" onClick={() => openEditFaq(f)}><Edit className="h-3.5 w-3.5" /></Button>
+                        <Button size="sm" variant="ghost" onClick={() => deleteFaq(f.id)}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </SectionCard>
+          )}
+
+        </div>
+      </main>
+
+      {/* ── Payment review dialog ── */}
+      <Dialog open={!!viewing} onOpenChange={(v) => { if (!v) { setViewing(null); setRejectReason(""); } }}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Payment Request</DialogTitle>
+            <DialogDescription>Verify the transaction before approving.</DialogDescription>
+          </DialogHeader>
+          {viewing && (
+            <div className="space-y-2 text-sm">
+              <Row k="Name" v={viewing.full_name} />
+              <Row k="Email" v={viewing.email} />
+              {viewing.phone && <Row k="Phone" v={viewing.phone} />}
+              <Row k="UPI ID" v={viewing.upi_id ?? "—"} />
+              <Row k="Transaction ID" v={viewing.transaction_id ?? "—"} mono />
+              <Row k="Amount" v={`₹${viewing.amount}`} />
+              <Row k="Resume ID" v={viewing.resume_id?.slice(0, 12) || "—"} mono />
+              <Row k="Submitted" v={new Date(viewing.created_at).toLocaleString()} />
+              <Row k="Status" v={viewing.status} />
+              {viewing.notes && <div className="rounded border bg-muted/30 p-2 text-xs"><strong>Notes:</strong> {viewing.notes}</div>}
+              {viewing.screenshot_url && (
+                <a href={viewing.screenshot_url} target="_blank" rel="noreferrer">
+                  <img src={viewing.screenshot_url} alt="Screenshot" className="mt-2 max-h-64 w-full rounded border object-contain" />
+                </a>
+              )}
+              {viewing.status === "pending" && (
+                <div className="pt-2">
+                  <Label>Rejection reason (only if rejecting)</Label>
+                  <Textarea value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} rows={2} placeholder="e.g. Invalid UTR" />
+                </div>
+              )}
+            </div>
+          )}
+          <DialogFooter>
+            {viewing?.status === "pending" && (
+              <>
+                <Button variant="destructive" disabled={acting} onClick={() => decide(viewing!.id, "rejected", rejectReason || "Not specified")}>
+                  <XCircle className="mr-1 h-4 w-4" />Reject
+                </Button>
+                <Button disabled={acting} onClick={() => decide(viewing!.id, "approved")}>
+                  <CheckCircle2 className="mr-1 h-4 w-4" />Approve
+                </Button>
+              </>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* ── Resource create/edit dialog ── */}
+      <Dialog open={resourceDialog} onOpenChange={(v) => !v && setResourceDialog(false)}>
+        <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{editingResource ? "Edit Resource" : "New Resource"}</DialogTitle>
+            <DialogDescription>Fill in the details below. Only 'Published' resources appear on the site.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <Label>Title *</Label>
+                <Input
+                  value={resourceForm.title}
+                  onChange={(e) => {
+                    const t = e.target.value;
+                    setResourceForm((f) => ({
+                      ...f, title: t,
+                      slug: f.slug === slugify(f.title) || !f.slug ? slugify(t) : f.slug,
+                    }));
+                  }}
+                  placeholder="How to write an ATS resume"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <Label>Slug *</Label>
+                  <button className="text-xs text-primary hover:underline" type="button" onClick={() => setResourceForm((f) => ({ ...f, slug: slugify(f.title) }))}>Regenerate</button>
+                </div>
+                <Input
+                  value={resourceForm.slug}
+                  onChange={(e) => setResourceForm((f) => ({ ...f, slug: e.target.value }))}
+                  placeholder="how-to-write-an-ats-resume"
+                  className="font-mono text-xs"
+                />
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <Label>Category</Label>
+                <Select value={resourceForm.category_id} onValueChange={(v) => setResourceForm((f) => ({ ...f, category_id: v === "_none" ? "" : v }))}>
+                  <SelectTrigger><SelectValue placeholder="No category" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="_none">No category</SelectItem>
+                    {categoriesList.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <Label>Status</Label>
+                <Select value={resourceForm.status} onValueChange={(v) => setResourceForm((f) => ({ ...f, status: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="draft">Draft</SelectItem>
+                    <SelectItem value="published">Published</SelectItem>
+                    <SelectItem value="scheduled">Scheduled</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            {resourceForm.status === "scheduled" && (
+              <div className="space-y-1">
+                <Label>Publish date/time</Label>
+                <Input type="datetime-local" value={resourceForm.published_at} onChange={(e) => setResourceForm((f) => ({ ...f, published_at: e.target.value }))} />
+              </div>
+            )}
+            <div className="space-y-1">
+              <Label>Excerpt (short summary shown on listing)</Label>
+              <Textarea value={resourceForm.excerpt} onChange={(e) => setResourceForm((f) => ({ ...f, excerpt: e.target.value }))} rows={2} placeholder="A brief description of what this resource covers…" />
+            </div>
+            <div className="space-y-1">
+              <Label>Content</Label>
+              <Textarea value={resourceForm.content} onChange={(e) => setResourceForm((f) => ({ ...f, content: e.target.value }))} rows={10} placeholder="Write the full content here. Use blank lines to separate paragraphs." className="font-mono text-xs" />
+              <p className="text-xs text-muted-foreground">Separate paragraphs with a blank line. Content appears exactly as written.</p>
+            </div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">SEO overrides (optional)</p>
+            <div className="space-y-1">
+              <Label>Meta title (leave blank to use article title)</Label>
+              <Input value={resourceForm.meta_title} onChange={(e) => setResourceForm((f) => ({ ...f, meta_title: e.target.value }))} placeholder="Custom page title for search engines" />
+            </div>
+            <div className="space-y-1">
+              <Label>Meta description (leave blank to use excerpt)</Label>
+              <Textarea value={resourceForm.meta_description} onChange={(e) => setResourceForm((f) => ({ ...f, meta_description: e.target.value }))} rows={2} placeholder="Custom description for search engines (under 160 chars)" />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setResourceDialog(false)}>Cancel</Button>
+            <Button onClick={saveResource}><Save className="mr-1.5 h-4 w-4" />{editingResource ? "Update" : "Create"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* ── Category create/edit dialog ── */}
+      <Dialog open={categoryDialog} onOpenChange={(v) => !v && setCategoryDialog(false)}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{editingCategory ? "Edit Category" : "New Category"}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <Label>Name *</Label>
+              <Input
+                value={categoryForm.name}
+                onChange={(e) => {
+                  const n = e.target.value;
+                  setCategoryForm((f) => ({
+                    ...f, name: n,
+                    slug: f.slug === slugify(f.name) || !f.slug ? slugify(n) : f.slug,
+                  }));
+                }}
+                placeholder="Resume Tips"
+              />
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <Label>Slug</Label>
+                <button className="text-xs text-primary hover:underline" type="button" onClick={() => setCategoryForm((f) => ({ ...f, slug: slugify(f.name) }))}>Regenerate</button>
+              </div>
+              <Input value={categoryForm.slug} onChange={(e) => setCategoryForm((f) => ({ ...f, slug: e.target.value }))} placeholder="resume-tips" className="font-mono text-xs" />
+            </div>
+            <div className="space-y-1">
+              <Label>Description (optional)</Label>
+              <Input value={categoryForm.description} onChange={(e) => setCategoryForm((f) => ({ ...f, description: e.target.value }))} placeholder="Tips and advice for writing better resumes" />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setCategoryDialog(false)}>Cancel</Button>
+            <Button onClick={saveCategory}><Save className="mr-1.5 h-4 w-4" />{editingCategory ? "Update" : "Create"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* ── FAQ create/edit dialog ── */}
+      <Dialog open={faqDialog} onOpenChange={(v) => !v && setFaqDialog(false)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{editingFaq ? "Edit FAQ" : "New FAQ"}</DialogTitle>
+            <DialogDescription>FAQs with FAQ schema are automatically included in Google search results.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <Label>Question *</Label>
+              <Input value={faqForm.question} onChange={(e) => setFaqForm((f) => ({ ...f, question: e.target.value }))} placeholder="How do I download my resume?" />
+            </div>
+            <div className="space-y-1">
+              <Label>Answer *</Label>
+              <Textarea value={faqForm.answer} onChange={(e) => setFaqForm((f) => ({ ...f, answer: e.target.value }))} rows={4} placeholder="After building your resume, click the Download button…" />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <Label>Category</Label>
+                <Input value={faqForm.category} onChange={(e) => setFaqForm((f) => ({ ...f, category: e.target.value }))} placeholder="General" />
+              </div>
+              <div className="space-y-1">
+                <Label>Page context</Label>
+                <Select value={faqForm.page_context} onValueChange={(v) => setFaqForm((f) => ({ ...f, page_context: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="homepage">Homepage only</SelectItem>
+                    <SelectItem value="faq">FAQ page only</SelectItem>
+                    <SelectItem value="resources">Resources pages</SelectItem>
+                    <SelectItem value="all">All pages</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <Label>Display order (lower = first)</Label>
+                <Input type="number" value={faqForm.display_order} onChange={(e) => setFaqForm((f) => ({ ...f, display_order: Number(e.target.value) }))} />
+              </div>
+              <div className="flex items-center gap-3 rounded-lg border p-3">
+                <Label className="flex-1 cursor-pointer text-sm">Active (visible on site)</Label>
+                <Switch checked={faqForm.is_active} onCheckedChange={(v) => setFaqForm((f) => ({ ...f, is_active: v }))} />
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setFaqDialog(false)}>Cancel</Button>
+            <Button onClick={saveFaq}><Save className="mr-1.5 h-4 w-4" />{editingFaq ? "Update" : "Create"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+// ─── Small reusable UI helpers ────────────────────────────────────────────────
+
+function SectionCard({ title, desc, children }: { title: string; desc?: string; children: React.ReactNode }) {
+  return (
+    <Card className="rounded-2xl">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-base">{title}</CardTitle>
+        {desc && <p className="text-xs text-muted-foreground">{desc}</p>}
+      </CardHeader>
+      <CardContent className="space-y-3">{children}</CardContent>
+    </Card>
+  );
+}
+
+function Row({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
+  return (
+    <div className="flex justify-between gap-3 border-b py-1">
+      <span className="text-muted-foreground">{k}</span>
+      <span className={mono ? "font-mono text-xs" : ""}>{v}</span>
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <Card className="rounded-2xl">
+      <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle></CardHeader>
+      <CardContent><p className="text-3xl font-bold">{value}</p></CardContent>
+    </Card>
+  );
+}
+
+function Field({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string }) {
+  return (
+    <div className="space-y-1">
+      <Label>{label}</Label>
+      <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
+    </div>
+  );
+}
+
+function FieldArea({ label, value, onChange, rows = 3 }: { label: string; value: string; onChange: (v: string) => void; rows?: number }) {
+  return (
+    <div className="space-y-1">
+      <Label>{label}</Label>
+      <Textarea value={value} onChange={(e) => onChange(e.target.value)} rows={rows} />
+    </div>
+  );
+}
+
+function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
+      <Label className="min-w-0 flex-1 cursor-pointer text-sm leading-snug">{label}</Label>
+      <Switch checked={value} onCheckedChange={onChange} className="shrink-0" />
+    </div>
+  );
+}
