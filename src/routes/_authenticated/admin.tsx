@@ -17,8 +17,8 @@ import {
   ArrowLeft, Save, Loader2, CheckCircle2, XCircle, Eye, Search,
   LayoutDashboard, CreditCard, Inbox, Users as UsersIcon, Palette, Heart,
   Megaphone, Search as SearchIcon, FileText as FileTextIcon, ToggleRight,
-  Bell, Upload, Image as ImageIcon, X, Plus, Trash2, Edit, ExternalLink,
-  HelpCircle, BookOpen, Building2,
+  Bell, Image as ImageIcon, X, Plus, Trash2, Edit, ExternalLink,
+  HelpCircle, BookOpen,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
@@ -26,14 +26,19 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
-    meta: [{ title: "Admin — Resume Builder Pro" }, { name: "robots", content: "noindex" }],
+    meta: [
+      { title: "Admin — Resume Builder Pro" },
+      { name: "robots", content: "noindex" },
+    ],
   }),
   component: AdminPage,
 });
 
-// ─── Types ───────────────────────────────────────────────────────────────────
+// ─── Types ────────────────────────────────────────────────────────────────────
 
-interface Stats { users: number; resumes: number; downloads: number; admins: number; pending: number }
+interface Stats {
+  users: number; resumes: number; downloads: number; admins: number; pending: number;
+}
 interface PaymentReq {
   id: string; user_id: string; resume_id: string | null; resume_name: string | null;
   full_name: string; email: string; phone: string | null; transaction_id: string | null;
@@ -64,27 +69,27 @@ type TabKey =
   | "resources" | "faqs";
 
 const NAV: { key: TabKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { key: "overview",   label: "Overview",          icon: LayoutDashboard },
-  { key: "requests",   label: "Payment Requests",  icon: Inbox },
-  { key: "payment",    label: "Payment Settings",  icon: CreditCard },
-  { key: "users",      label: "Users",             icon: UsersIcon },
-  { key: "brand",      label: "Branding",          icon: Palette },
-  { key: "donation",   label: "Donation",          icon: Heart },
-  { key: "ads",        label: "AdSense",           icon: Megaphone },
-  { key: "seo",        label: "SEO & Org",         icon: SearchIcon },
-  { key: "content",    label: "Content",           icon: FileTextIcon },
-  { key: "features",   label: "Features",          icon: ToggleRight },
-  { key: "announce",   label: "Announce",          icon: Bell },
-  { key: "resources",  label: "Resources",         icon: BookOpen },
-  { key: "faqs",       label: "FAQs",              icon: HelpCircle },
+  { key: "overview",  label: "Overview",         icon: LayoutDashboard },
+  { key: "requests",  label: "Payment Requests", icon: Inbox },
+  { key: "payment",   label: "Payment Settings", icon: CreditCard },
+  { key: "users",     label: "Users",            icon: UsersIcon },
+  { key: "brand",     label: "Branding",         icon: Palette },
+  { key: "donation",  label: "Donation",         icon: Heart },
+  { key: "ads",       label: "AdSense",          icon: Megaphone },
+  { key: "seo",       label: "SEO & Org",        icon: SearchIcon },
+  { key: "content",   label: "Content",          icon: FileTextIcon },
+  { key: "features",  label: "Features",         icon: ToggleRight },
+  { key: "announce",  label: "Announce",         icon: Bell },
+  { key: "resources", label: "Resources",        icon: BookOpen },
+  { key: "faqs",      label: "FAQs",             icon: HelpCircle },
 ];
 
-// ─── Slug helper ─────────────────────────────────────────────────────────────
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
 function slugify(str: string) {
   return str.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-// ─── Default form states ──────────────────────────────────────────────────────
 const defaultResourceForm = {
   title: "", slug: "", excerpt: "", content: "",
   category_id: "", status: "draft", published_at: "",
@@ -96,7 +101,8 @@ const defaultFaqForm = {
   page_context: "homepage", display_order: 0, is_active: true,
 };
 
-// ─── Main component ───────────────────────────────────────────────────────────
+// ─── Admin page ───────────────────────────────────────────────────────────────
+
 function AdminPage() {
   const { isAdmin, loading: authLoading, user } = useAuth();
   const { settings: live, refresh } = useSiteSettings();
@@ -105,13 +111,13 @@ function AdminPage() {
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState<TabKey>("overview");
 
-  // ── Stats & users ──
+  // stats & users
   const [stats, setStats] = useState<Stats>({ users: 0, resumes: 0, downloads: 0, admins: 0, pending: 0 });
   const [usersList, setUsersList] = useState<AdminUser[]>([]);
 
-  // ── Payment requests ──
+  // payment requests
   const [requests, setRequests] = useState<PaymentReq[]>([]);
-  const [reqFilter, setReqFilter] = useState<"pending"|"approved"|"rejected"|"all">("pending");
+  const [reqFilter, setReqFilter] = useState<"pending" | "approved" | "rejected" | "all">("pending");
   const [reqSearch, setReqSearch] = useState("");
   const [viewing, setViewing] = useState<PaymentReq | null>(null);
   const [rejectReason, setRejectReason] = useState("");
@@ -119,7 +125,7 @@ function AdminPage() {
   const [qrUploading, setQrUploading] = useState(false);
   const qrInputRef = useRef<HTMLInputElement>(null);
 
-  // ── Resources state ──
+  // resources
   const [resourcesList, setResourcesList] = useState<Resource[]>([]);
   const [categoriesList, setCategoriesList] = useState<ResourceCategory[]>([]);
   const [resourcesLoading, setResourcesLoading] = useState(false);
@@ -130,7 +136,7 @@ function AdminPage() {
   const [editingCategory, setEditingCategory] = useState<ResourceCategory | null>(null);
   const [categoryForm, setCategoryForm] = useState({ ...defaultCategoryForm });
 
-  // ── FAQs state ──
+  // faqs
   const [faqsList, setFaqsList] = useState<Faq[]>([]);
   const [faqsLoading, setFaqsLoading] = useState(false);
   const [faqDialog, setFaqDialog] = useState(false);
@@ -142,7 +148,7 @@ function AdminPage() {
     if (!authLoading && !isAdmin) navigate({ to: "/dashboard" });
   }, [isAdmin, authLoading, navigate]);
 
-  // ── Load payment requests ──
+  // load payment requests
   const loadRequests = async () => {
     let q = supabase.from("payment_requests").select("*").order("created_at", { ascending: false });
     if (reqFilter !== "all") q = q.eq("status", reqFilter);
@@ -150,40 +156,33 @@ function AdminPage() {
     setRequests((data ?? []) as PaymentReq[]);
   };
 
-  // ── Load resources ──
+  // load resources & categories
   const loadResources = async () => {
     setResourcesLoading(true);
     const [{ data: r }, { data: c }] = await Promise.all([
-      supabase
-        .from("resources")
-        .select("*, resource_categories(name, slug)")
-        .order("updated_at", { ascending: false }),
-      supabase
-        .from("resource_categories")
-        .select("*")
-        .order("display_order", { ascending: true }),
+      supabase.from("resources").select("*, resource_categories(name, slug)").order("updated_at", { ascending: false }),
+      supabase.from("resource_categories").select("*").order("display_order", { ascending: true }),
     ]);
     setResourcesList((r ?? []) as Resource[]);
     setCategoriesList((c ?? []) as ResourceCategory[]);
     setResourcesLoading(false);
   };
 
-  // ── Load FAQs ──
+  // load FAQs
   const loadFaqs = async () => {
     setFaqsLoading(true);
-    const { data } = await supabase
-      .from("faqs")
-      .select("*")
-      .order("display_order", { ascending: true });
+    const { data } = await supabase.from("faqs").select("*").order("display_order", { ascending: true });
     setFaqsList((data ?? []) as Faq[]);
     setFaqsLoading(false);
   };
 
-  // ── Main data load on mount ──
+  // main stats load
   useEffect(() => {
     if (!isAdmin) return;
     (async () => {
-      const [{ count: u }, { count: r }, { data: dl }, { count: a }, { data: ul }, { count: p }] = await Promise.all([
+      const [
+        { count: u }, { count: r }, { data: dl }, { count: a }, { data: ul }, { count: p },
+      ] = await Promise.all([
         supabase.from("profiles").select("*", { count: "exact", head: true }),
         supabase.from("resumes").select("*", { count: "exact", head: true }),
         supabase.from("resumes").select("download_count"),
@@ -199,7 +198,7 @@ function AdminPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAdmin, reqFilter]);
 
-  // ── Load resources / faqs when tab selected ──
+  // load resources or faqs when those tabs are opened
   useEffect(() => {
     if (!isAdmin) return;
     if (tab === "resources") loadResources();
@@ -207,7 +206,7 @@ function AdminPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, isAdmin]);
 
-  // ─── Payment actions ───────────────────────────────────────────────────────
+  // ─── Payment actions ──────────────────────────────────────────────────────
   const decide = async (id: string, status: "approved" | "rejected", reason?: string) => {
     setActing(true);
     const { error } = await supabase
@@ -220,7 +219,7 @@ function AdminPage() {
     setViewing(null); setRejectReason(""); loadRequests();
   };
 
-  // ─── Save site settings ────────────────────────────────────────────────────
+  // ─── Save settings ────────────────────────────────────────────────────────
   const save = async () => {
     setSaving(true);
     const { error } = await supabase
@@ -267,7 +266,6 @@ function AdminPage() {
     setResourceForm({ ...defaultResourceForm });
     setResourceDialog(true);
   };
-
   const openEditResource = (r: Resource) => {
     setEditingResource(r);
     setResourceForm({
@@ -278,11 +276,8 @@ function AdminPage() {
     });
     setResourceDialog(true);
   };
-
   const saveResource = async () => {
-    if (!resourceForm.title.trim() || !resourceForm.slug.trim()) {
-      return toast.error("Title and slug are required");
-    }
+    if (!resourceForm.title.trim() || !resourceForm.slug.trim()) return toast.error("Title and slug are required");
     const payload = {
       title: resourceForm.title.trim(),
       slug: resourceForm.slug.trim(),
@@ -297,18 +292,14 @@ function AdminPage() {
       meta_description: resourceForm.meta_description.trim(),
       created_by: user?.id,
     };
-    let error;
-    if (editingResource) {
-      ({ error } = await supabase.from("resources").update(payload).eq("id", editingResource.id));
-    } else {
-      ({ error } = await supabase.from("resources").insert(payload));
-    }
+    const { error } = editingResource
+      ? await supabase.from("resources").update(payload).eq("id", editingResource.id)
+      : await supabase.from("resources").insert(payload);
     if (error) return toast.error(error.message);
     toast.success(editingResource ? "Resource updated" : "Resource created");
     setResourceDialog(false);
     loadResources();
   };
-
   const deleteResource = async (id: string) => {
     if (!confirm("Delete this resource? This cannot be undone.")) return;
     const { error } = await supabase.from("resources").delete().eq("id", id);
@@ -316,34 +307,24 @@ function AdminPage() {
   };
 
   // ─── Category CRUD ────────────────────────────────────────────────────────
-  const openNewCategory = () => {
-    setEditingCategory(null);
-    setCategoryForm({ ...defaultCategoryForm });
-    setCategoryDialog(true);
-  };
-
+  const openNewCategory = () => { setEditingCategory(null); setCategoryForm({ ...defaultCategoryForm }); setCategoryDialog(true); };
   const openEditCategory = (c: ResourceCategory) => {
     setEditingCategory(c);
     setCategoryForm({ name: c.name, slug: c.slug, description: c.description });
     setCategoryDialog(true);
   };
-
   const saveCategory = async () => {
     if (!categoryForm.name.trim()) return toast.error("Name is required");
     const slug = categoryForm.slug.trim() || slugify(categoryForm.name);
     const payload = { name: categoryForm.name.trim(), slug, description: categoryForm.description.trim() };
-    let error;
-    if (editingCategory) {
-      ({ error } = await supabase.from("resource_categories").update(payload).eq("id", editingCategory.id));
-    } else {
-      ({ error } = await supabase.from("resource_categories").insert(payload));
-    }
+    const { error } = editingCategory
+      ? await supabase.from("resource_categories").update(payload).eq("id", editingCategory.id)
+      : await supabase.from("resource_categories").insert(payload);
     if (error) return toast.error(error.message);
     toast.success(editingCategory ? "Category updated" : "Category created");
     setCategoryDialog(false);
     loadResources();
   };
-
   const deleteCategory = async (id: string) => {
     if (!confirm("Delete this category? Resources in it will become uncategorised.")) return;
     const { error } = await supabase.from("resource_categories").delete().eq("id", id);
@@ -351,45 +332,29 @@ function AdminPage() {
   };
 
   // ─── FAQ CRUD ─────────────────────────────────────────────────────────────
-  const openNewFaq = () => {
-    setEditingFaq(null);
-    setFaqForm({ ...defaultFaqForm });
-    setFaqDialog(true);
-  };
-
+  const openNewFaq = () => { setEditingFaq(null); setFaqForm({ ...defaultFaqForm }); setFaqDialog(true); };
   const openEditFaq = (f: Faq) => {
     setEditingFaq(f);
-    setFaqForm({
-      question: f.question, answer: f.answer, category: f.category,
-      page_context: f.page_context, display_order: f.display_order, is_active: f.is_active,
-    });
+    setFaqForm({ question: f.question, answer: f.answer, category: f.category, page_context: f.page_context, display_order: f.display_order, is_active: f.is_active });
     setFaqDialog(true);
   };
-
   const saveFaq = async () => {
-    if (!faqForm.question.trim() || !faqForm.answer.trim()) {
-      return toast.error("Question and answer are required");
-    }
+    if (!faqForm.question.trim() || !faqForm.answer.trim()) return toast.error("Question and answer are required");
     const payload = {
-      question: faqForm.question.trim(),
-      answer: faqForm.answer.trim(),
+      question: faqForm.question.trim(), answer: faqForm.answer.trim(),
       category: faqForm.category.trim() || "General",
       page_context: faqForm.page_context,
       display_order: Number(faqForm.display_order) || 0,
       is_active: faqForm.is_active,
     };
-    let error;
-    if (editingFaq) {
-      ({ error } = await supabase.from("faqs").update(payload).eq("id", editingFaq.id));
-    } else {
-      ({ error } = await supabase.from("faqs").insert(payload));
-    }
+    const { error } = editingFaq
+      ? await supabase.from("faqs").update(payload).eq("id", editingFaq.id)
+      : await supabase.from("faqs").insert(payload);
     if (error) return toast.error(error.message);
     toast.success(editingFaq ? "FAQ updated" : "FAQ created");
     setFaqDialog(false);
     loadFaqs();
   };
-
   const deleteFaq = async (id: string) => {
     if (!confirm("Delete this FAQ?")) return;
     const { error } = await supabase.from("faqs").delete().eq("id", id);
@@ -428,7 +393,7 @@ function AdminPage() {
       </header>
 
       <main className="mx-auto grid max-w-7xl gap-4 px-3 py-4 sm:px-4 sm:py-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-6">
-        {/* Sidebar nav */}
+        {/* Sidebar */}
         <aside className="lg:sticky lg:top-20 lg:self-start">
           <nav className="flex flex-row overflow-x-auto rounded-xl border bg-card p-2 lg:flex-col lg:gap-1 lg:overflow-visible">
             {NAV.map(({ key, label, icon: Icon }) => (
@@ -450,9 +415,17 @@ function AdminPage() {
           </nav>
         </aside>
 
-        {/* Main content */}
+        {/* Content area */}
         <div className="min-w-0 space-y-4">
 
-          {/* ── Overview ── */}
           {tab === "overview" && (
-      
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+              <Stat label="Total Users" value={stats.users} />
+              <Stat label="Resumes Created" value={stats.resumes} />
+              <Stat label="Total Downloads" value={stats.downloads} />
+              <Stat label="Admins" value={stats.admins} />
+              <Stat label="Pending Payments" value={stats.pending} />
+            </div>
+          )}
+
+          {tab === "requests" 
