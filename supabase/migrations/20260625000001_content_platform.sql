@@ -75,8 +75,8 @@ CREATE POLICY "public reads categories"
   ON public.resource_categories FOR SELECT TO anon, authenticated USING (true);
 CREATE POLICY "admins manage categories"
   ON public.resource_categories FOR ALL TO authenticated
-  USING (public.has_role(auth.uid(), 'admin'))
-  WITH CHECK (public.has_role(auth.uid(), 'admin'));
+  USING (public.has_role(auth.uid(), 'admin'::public.app_role))
+  WITH CHECK (public.has_role(auth.uid(), 'admin'::public.app_role));
 
 -- Resources: public reads published, admins manage all
 CREATE POLICY "public reads published resources"
@@ -84,8 +84,8 @@ CREATE POLICY "public reads published resources"
   USING (status = 'published');
 CREATE POLICY "admins manage resources"
   ON public.resources FOR ALL TO authenticated
-  USING (public.has_role(auth.uid(), 'admin'))
-  WITH CHECK (public.has_role(auth.uid(), 'admin'));
+  USING (public.has_role(auth.uid(), 'admin'::public.app_role))
+  WITH CHECK (public.has_role(auth.uid(), 'admin'::public.app_role));
 
 -- FAQs: public reads active, admins manage all
 CREATE POLICY "public reads active faqs"
@@ -93,8 +93,8 @@ CREATE POLICY "public reads active faqs"
   USING (is_active = true);
 CREATE POLICY "admins manage faqs"
   ON public.faqs FOR ALL TO authenticated
-  USING (public.has_role(auth.uid(), 'admin'))
-  WITH CHECK (public.has_role(auth.uid(), 'admin'));
+  USING (public.has_role(auth.uid(), 'admin'::public.app_role))
+  WITH CHECK (public.has_role(auth.uid(), 'admin'::public.app_role));
 
 -- Updated_at triggers (reuse existing function)
 CREATE TRIGGER resource_categories_touch
