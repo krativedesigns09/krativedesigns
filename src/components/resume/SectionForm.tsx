@@ -1,6 +1,5 @@
 // ============================================================
 // src/components/resume/SectionForm.tsx  — PART 1 of 2
-// (lines 1–310 approx)
 // ============================================================
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,8 +7,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { ArrowDown, ArrowUp, Plus, Trash2, X } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AlertTriangle, ArrowDown, ArrowUp, Plus, Trash2, X } from "lucide-react";
 import { useResumeStore, uid } from "@/lib/resume/store";
+import { hasIdentityChange } from "@/lib/resume/fingerprint";
 import type {
   AchievementEntry,
   CertificationEntry,
@@ -111,19 +112,40 @@ function reorder<T>(list: T[], idx: number, dir: -1 | 1): T[] {
   return next;
 }
 
-// ─── Original section forms ───────────────────────────────────────────────────
+// ─── Personal form (with identity-change warning) ─────────────────────────────
 
 function PersonalForm() {
-  const { data, patchPersonal } = useResumeStore();
+  const { data, patchPersonal, baselineSnapshot } = useResumeStore();
   const p = data.personal;
+
+  // Show the identity-change warning only when:
+  // 1. There is an approved baseline (the user has already paid), AND
+  // 2. One or more high-weight fields have meaningfully changed.
+  const showIdentityWarning =
+    !!baselineSnapshot && hasIdentityChange(data, baselineSnapshot);
+
   const onPhoto = (file?: File) => {
     if (!file) return;
     const r = new FileReader();
     r.onload = () => patchPersonal({ photo: r.result as string });
     r.readAsDataURL(file);
   };
+
   return (
     <div className="grid gap-4">
+      {/* Identity-change warning banner */}
+      {showIdentityWarning && (
+        <Alert className="border-amber-500/50 bg-amber-500/10">
+          <AlertTriangle className="h-4 w-4 text-amber-600" />
+          <AlertDescription className="text-amber-800 dark:text-amber-300 text-sm">
+            <strong>Heads up:</strong> You are changing important identity fields (name, email, phone, etc.).
+            If the changes are significant enough, the system will automatically create a new resume
+            requiring its own payment. Minor corrections are fine — only major identity changes
+            (switching to a different person's details) trigger a new resume.
+          </AlertDescription>
+        </Alert>
+      )}
+
       <Field label="Full name *">
         <Input value={p.fullName} onChange={(e) => patchPersonal({ fullName: e.target.value })} placeholder="Jane Doe" required />
       </Field>
@@ -215,13 +237,6 @@ function EducationForm() {
     </div>
   );
 }
-// ============================================================
-// src/components/resume/SectionForm.tsx  — PART 2 of 2
-// (Paste directly AFTER Part 1 — remove this comment line)
-// ============================================================
-
-// ─── Tag-list form (skills / interests / technicalSkills / softSkills / techStack) ──
-
 type TagListField = "skills" | "interests" | "technicalSkills" | "softSkills" | "techStack";
 
 function ListChipsForm({ field, placeholder }: { field: TagListField; placeholder: string }) {
@@ -293,7 +308,7 @@ interface GenericConfig {
   showDates?: boolean;
   showLocation?: boolean;
   showLink?: boolean;
-  showExtra?: string; // label for the 'extra' field, if needed
+  showExtra?: string;
   descLabel?: string;
 }
 
@@ -343,7 +358,6 @@ function GenericEntryForm({ section }: { section: SectionKey }) {
   const cfg = GENERIC_CONFIG[section];
   if (!cfg) return null;
 
-  // Safe cast — we know these fields hold GenericEntry[]
   const list = (data[section as keyof typeof data] ?? []) as GenericEntry[];
   const field = section as GenericArrayField;
 
@@ -536,7 +550,6 @@ function VolunteerForm() {
     </div>
   );
 }
-
 function ReferencesForm() {
   const { data, setData } = useResumeStore();
   const list = data.references;
