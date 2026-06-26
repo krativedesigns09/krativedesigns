@@ -23,6 +23,18 @@ interface ResumeState {
   setPaid: (v: boolean) => void;
   setCurrentResume: (id: string | null, name: string | null) => void;
   setTemplateId: (id: TemplateId) => void;
+
+  // ── Fingerprint & correction window ──────────────────────────────────────
+  /** Snapshot of the resume at the time the last payment was approved.
+   *  Persisted in localStorage (mirrored into resumes.data._meta.fingerprint
+   *  on cloud save).  Null means no baseline yet. */
+  baselineSnapshot: string | null;
+  setBaselineSnapshot: (s: string | null) => void;
+
+  /** ISO timestamp of the user's first successful download for this resume.
+   *  Null until the first download happens. */
+  firstDownloadAt: string | null;
+  setFirstDownloadAt: (t: string | null) => void;
 }
 
 export const useResumeStore = create<ResumeState>()(
@@ -35,6 +47,9 @@ export const useResumeStore = create<ResumeState>()(
       currentResumeId: null,
       currentResumeName: null,
       templateId: "ats-classic",
+      baselineSnapshot: null,
+      firstDownloadAt: null,
+
       setSelectedSections: (s) =>
         set(() => ({ selectedSections: s.includes("personal") ? s : ["personal", ...s] })),
       setData: (key, value) => set((state) => ({ data: { ...state.data, [key]: value } })),
@@ -49,11 +64,15 @@ export const useResumeStore = create<ResumeState>()(
           currentResumeId: null,
           currentResumeName: null,
           templateId: "ats-classic",
+          baselineSnapshot: null,
+          firstDownloadAt: null,
         }),
       setStep: (n) => set({ currentStep: n }),
       setPaid: (v) => set({ paid: v }),
       setCurrentResume: (id, name) => set({ currentResumeId: id, currentResumeName: name }),
       setTemplateId: (id) => set({ templateId: id }),
+      setBaselineSnapshot: (s) => set({ baselineSnapshot: s }),
+      setFirstDownloadAt: (t) => set({ firstDownloadAt: t }),
     }),
     {
       name: "resume-builder-pro",
