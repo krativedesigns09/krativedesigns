@@ -1,13 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { ArrowLeft, ArrowRight, Eye, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useResumeStore } from "@/lib/resume/store";
-import { SECTIONS } from "@/lib/resume/types";
+import { SECTIONS, ADDITIONAL_SECTION_GROUPS } from "@/lib/resume/types";
 import { completionPercent } from "@/lib/resume/helpers";
 import { SectionForm } from "@/components/resume/SectionForm";
 import { ResumePreview } from "@/components/resume/ResumePreview";
@@ -24,6 +24,17 @@ export const Route = createFileRoute("/_authenticated/build/form")({
   component: BuildForm,
 });
 
+// FIX: Merge core SECTIONS with all sections from ADDITIONAL_SECTION_GROUPS into
+// a single flat lookup array. Previously, build.form.tsx only searched SECTIONS
+// (13 core entries), so any "additional" section key selected in the picker
+// (e.g. internships, leadership, research, awards...) returned undefined from
+// SECTIONS.find() → !meta was true → the component was permanently stuck on
+// the "Loading…" fallback screen.
+const ALL_SECTIONS = [
+  ...SECTIONS,
+  ...ADDITIONAL_SECTION_GROUPS.flatMap((g) => g.sections),
+];
+
 function BuildForm() {
   const hydrated = useHydrated();
   const { selectedSections, data, currentStep, setStep } = useResumeStore();
@@ -31,15 +42,15 @@ function BuildForm() {
 
   // Order sections the way the user picked them, but ensure personal is first.
   const orderedKeys = useMemo(() => {
-    const order = SECTIONS.map((s) => s.key);
+    const order = ALL_SECTIONS.map((s) => s.key);
     return [...selectedSections].sort((a, b) => order.indexOf(a) - order.indexOf(b));
   }, [selectedSections]);
 
   const step = Math.min(currentStep, Math.max(0, orderedKeys.length - 1));
   const sectionKey = orderedKeys[step];
-  const meta = SECTIONS.find((s) => s.key === sectionKey);
+  const meta = ALL_SECTIONS.find((s) => s.key === sectionKey);
   const nextKey = orderedKeys[step + 1];
-  const nextMeta = nextKey ? SECTIONS.find((s) => s.key === nextKey) : null;
+  const nextMeta = nextKey ? ALL_SECTIONS.find((s) => s.key === nextKey) : null;
 
   const percent = hydrated ? completionPercent(orderedKeys, data) : 0;
 
