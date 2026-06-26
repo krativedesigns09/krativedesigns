@@ -7,7 +7,7 @@ import { useResumeStore } from "@/lib/resume/store";
 import { ResumePreview } from "@/components/resume/ResumePreview";
 import { DownloadButtons } from "@/components/resume/DownloadButtons";
 import { useHydrated } from "@/hooks/use-hydrated";
-import { SECTIONS } from "@/lib/resume/types";
+import { SECTIONS, ADDITIONAL_SECTION_GROUPS } from "@/lib/resume/types";
 import { adminConfig } from "@/lib/resume/admin-config";
 import { getTemplate } from "@/lib/resume/template-config";
 
@@ -20,6 +20,16 @@ export const Route = createFileRoute("/_authenticated/build/review")({
   }),
   component: Review,
 });
+
+// FIX: Same root cause as build.form.tsx — SECTIONS only contains 13 core entries.
+// Additional sections selected from ADDITIONAL_SECTION_GROUPS would not be found
+// by SECTIONS.find(), causing those section buttons to silently disappear from
+// the review sidebar (the `if (!meta) return null` guard hid them instead of
+// crashing, but the edit buttons for e.g. "Leadership", "Research" were missing).
+const ALL_SECTIONS = [
+  ...SECTIONS,
+  ...ADDITIONAL_SECTION_GROUPS.flatMap((g) => g.sections),
+];
 
 function Review() {
   const hydrated = useHydrated();
@@ -59,7 +69,7 @@ function Review() {
 
           <h2 className="mb-2 pt-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">Sections</h2>
           {selectedSections.map((key, idx) => {
-            const meta = SECTIONS.find((s) => s.key === key);
+            const meta = ALL_SECTIONS.find((s) => s.key === key);
             if (!meta) return null;
             return (
               <button
