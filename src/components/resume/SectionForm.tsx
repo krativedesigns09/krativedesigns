@@ -1,3 +1,7 @@
+// ============================================================
+// src/components/resume/SectionForm.tsx  — PART 1 of 2
+// (lines 1–310 approx)
+// ============================================================
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -11,6 +15,7 @@ import type {
   CertificationEntry,
   EducationEntry,
   ExperienceEntry,
+  GenericEntry,
   LanguageEntry,
   ProjectEntry,
   ReferenceEntry,
@@ -20,40 +25,39 @@ import type {
 } from "@/lib/resume/types";
 import { useState } from "react";
 
-interface Props {
-  section: SectionKey;
-}
+interface Props { section: SectionKey; }
 
 export function SectionForm({ section }: Props) {
+  // ── Original sections ────────────────────────────────────
   switch (section) {
-    case "personal":
-      return <PersonalForm />;
-    case "summary":
-      return <SummaryForm />;
-    case "experience":
-      return <ExperienceForm />;
-    case "education":
-      return <EducationForm />;
-    case "skills":
-      return <ListChipsForm field="skills" placeholder="e.g. TypeScript" />;
-    case "interests":
-      return <ListChipsForm field="interests" placeholder="e.g. Photography" />;
-    case "projects":
-      return <ProjectsForm />;
-    case "certifications":
-      return <CertificationsForm />;
-    case "achievements":
-      return <AchievementsForm />;
-    case "languages":
-      return <LanguagesForm />;
-    case "volunteer":
-      return <VolunteerForm />;
-    case "references":
-      return <ReferencesForm />;
-    case "social":
-      return <SocialForm />;
+    case "personal":       return <PersonalForm />;
+    case "summary":        return <SummaryForm />;
+    case "experience":     return <ExperienceForm />;
+    case "education":      return <EducationForm />;
+    case "skills":         return <ListChipsForm field="skills" placeholder="e.g. TypeScript" />;
+    case "interests":      return <ListChipsForm field="interests" placeholder="e.g. Photography" />;
+    case "projects":       return <ProjectsForm />;
+    case "certifications": return <CertificationsForm />;
+    case "achievements":   return <AchievementsForm />;
+    case "languages":      return <LanguagesForm />;
+    case "volunteer":      return <VolunteerForm />;
+    case "references":     return <ReferencesForm />;
+    case "social":         return <SocialForm />;
+    // ── Tag list sections ───────────────────────────────────
+    case "technicalSkills": return <ListChipsForm field="technicalSkills" placeholder="e.g. Python" />;
+    case "softSkills":      return <ListChipsForm field="softSkills" placeholder="e.g. Leadership" />;
+    case "techStack":       return <ListChipsForm field="techStack" placeholder="e.g. React" />;
+    // ── Text block sections ─────────────────────────────────
+    case "careerObjective": return <TextBlockForm field="careerObjective" placeholder="Seeking a role as…" />;
+    case "additionalInfo":  return <TextBlockForm field="additionalInfo" placeholder="Any other information…" />;
+    // ── Custom section ──────────────────────────────────────
+    case "custom":          return <CustomSectionForm />;
+    // ── All generic multi-entry sections ────────────────────
+    default: return <GenericEntryForm section={section} />;
   }
 }
+
+// ─── Shared UI helpers ────────────────────────────────────────────────────────
 
 function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
   return (
@@ -66,11 +70,7 @@ function Field({ label, children, hint }: { label: string; children: React.React
 }
 
 function EntryCard({
-  children,
-  onDelete,
-  onUp,
-  onDown,
-  title,
+  children, onDelete, onUp, onDown, title,
 }: {
   children: React.ReactNode;
   onDelete: () => void;
@@ -111,7 +111,7 @@ function reorder<T>(list: T[], idx: number, dir: -1 | 1): T[] {
   return next;
 }
 
-/* ------- Sections ------- */
+// ─── Original section forms ───────────────────────────────────────────────────
 
 function PersonalForm() {
   const { data, patchPersonal } = useResumeStore();
@@ -131,24 +131,12 @@ function PersonalForm() {
         <Input value={p.title || ""} onChange={(e) => patchPersonal({ title: e.target.value })} placeholder="Senior Product Designer" />
       </Field>
       <div className="grid gap-4 md:grid-cols-2">
-        <Field label="Email">
-          <Input type="email" value={p.email || ""} onChange={(e) => patchPersonal({ email: e.target.value })} />
-        </Field>
-        <Field label="Phone">
-          <Input value={p.phone || ""} onChange={(e) => patchPersonal({ phone: e.target.value })} />
-        </Field>
-        <Field label="Address">
-          <Input value={p.address || ""} onChange={(e) => patchPersonal({ address: e.target.value })} />
-        </Field>
-        <Field label="LinkedIn">
-          <Input value={p.linkedin || ""} onChange={(e) => patchPersonal({ linkedin: e.target.value })} />
-        </Field>
-        <Field label="Portfolio">
-          <Input value={p.portfolio || ""} onChange={(e) => patchPersonal({ portfolio: e.target.value })} />
-        </Field>
-        <Field label="GitHub">
-          <Input value={p.github || ""} onChange={(e) => patchPersonal({ github: e.target.value })} />
-        </Field>
+        <Field label="Email"><Input type="email" value={p.email || ""} onChange={(e) => patchPersonal({ email: e.target.value })} /></Field>
+        <Field label="Phone"><Input value={p.phone || ""} onChange={(e) => patchPersonal({ phone: e.target.value })} /></Field>
+        <Field label="Address"><Input value={p.address || ""} onChange={(e) => patchPersonal({ address: e.target.value })} /></Field>
+        <Field label="LinkedIn"><Input value={p.linkedin || ""} onChange={(e) => patchPersonal({ linkedin: e.target.value })} /></Field>
+        <Field label="Portfolio"><Input value={p.portfolio || ""} onChange={(e) => patchPersonal({ portfolio: e.target.value })} /></Field>
+        <Field label="GitHub"><Input value={p.github || ""} onChange={(e) => patchPersonal({ github: e.target.value })} /></Field>
       </div>
       <Field label="Profile photo (optional)">
         <Input type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
@@ -162,12 +150,8 @@ function SummaryForm() {
   const words = data.summary.trim().split(/\s+/).filter(Boolean).length;
   return (
     <Field label="Professional summary" hint={`${words} words — recommended 50–300`}>
-      <Textarea
-        value={data.summary}
-        onChange={(e) => setData("summary", e.target.value)}
-        rows={8}
-        placeholder="Briefly describe who you are, what you do, and what you bring to the table."
-      />
+      <Textarea value={data.summary} onChange={(e) => setData("summary", e.target.value)} rows={8}
+        placeholder="Briefly describe who you are, what you do, and what you bring to the table." />
     </Field>
   );
 }
@@ -177,18 +161,14 @@ function ExperienceForm() {
   const list = data.experience;
   const update = (id: string, patch: Partial<ExperienceEntry>) =>
     setData("experience", list.map((e) => (e.id === id ? { ...e, ...patch } : e)));
-  const add = () =>
-    setData("experience", [...list, { id: uid(), jobTitle: "", organization: "" }]);
+  const add = () => setData("experience", [...list, { id: uid(), jobTitle: "", organization: "" }]);
   return (
     <div className="grid gap-4">
       {list.map((e, i) => (
-        <EntryCard
-          key={e.id}
-          title={e.jobTitle || `Experience ${i + 1}`}
+        <EntryCard key={e.id} title={e.jobTitle || `Experience ${i + 1}`}
           onDelete={() => setData("experience", list.filter((x) => x.id !== e.id))}
           onUp={i > 0 ? () => setData("experience", reorder(list, i, -1)) : undefined}
-          onDown={i < list.length - 1 ? () => setData("experience", reorder(list, i, 1)) : undefined}
-        >
+          onDown={i < list.length - 1 ? () => setData("experience", reorder(list, i, 1)) : undefined}>
           <div className="grid gap-3 md:grid-cols-2">
             <Field label="Job title"><Input value={e.jobTitle} onChange={(ev) => update(e.id, { jobTitle: ev.target.value })} /></Field>
             <Field label="Organization"><Input value={e.organization} onChange={(ev) => update(e.id, { organization: ev.target.value })} /></Field>
@@ -216,13 +196,10 @@ function EducationForm() {
   return (
     <div className="grid gap-4">
       {list.map((e, i) => (
-        <EntryCard
-          key={e.id}
-          title={e.degree || `Education ${i + 1}`}
+        <EntryCard key={e.id} title={e.degree || `Education ${i + 1}`}
           onDelete={() => setData("education", list.filter((x) => x.id !== e.id))}
           onUp={i > 0 ? () => setData("education", reorder(list, i, -1)) : undefined}
-          onDown={i < list.length - 1 ? () => setData("education", reorder(list, i, 1)) : undefined}
-        >
+          onDown={i < list.length - 1 ? () => setData("education", reorder(list, i, 1)) : undefined}>
           <div className="grid gap-3 md:grid-cols-2">
             <Field label="Degree / Course"><Input value={e.degree} onChange={(ev) => update(e.id, { degree: ev.target.value })} /></Field>
             <Field label="Institution"><Input value={e.institution} onChange={(ev) => update(e.id, { institution: ev.target.value })} /></Field>
@@ -238,10 +215,18 @@ function EducationForm() {
     </div>
   );
 }
+// ============================================================
+// src/components/resume/SectionForm.tsx  — PART 2 of 2
+// (Paste directly AFTER Part 1 — remove this comment line)
+// ============================================================
 
-function ListChipsForm({ field, placeholder }: { field: "skills" | "interests"; placeholder: string }) {
+// ─── Tag-list form (skills / interests / technicalSkills / softSkills / techStack) ──
+
+type TagListField = "skills" | "interests" | "technicalSkills" | "softSkills" | "techStack";
+
+function ListChipsForm({ field, placeholder }: { field: TagListField; placeholder: string }) {
   const { data, setData } = useResumeStore();
-  const list = data[field];
+  const list = data[field] as string[];
   const [val, setVal] = useState("");
   const add = () => {
     const v = val.trim();
@@ -252,14 +237,9 @@ function ListChipsForm({ field, placeholder }: { field: "skills" | "interests"; 
   return (
     <div className="grid gap-3">
       <div className="flex gap-2">
-        <Input
-          value={val}
-          onChange={(e) => setVal(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") { e.preventDefault(); add(); }
-          }}
-          placeholder={placeholder}
-        />
+        <Input value={val} onChange={(e) => setVal(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }}
+          placeholder={placeholder} />
         <Button onClick={add}><Plus className="h-4 w-4" /></Button>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -275,6 +255,174 @@ function ListChipsForm({ field, placeholder }: { field: "skills" | "interests"; 
     </div>
   );
 }
+
+// ─── Text-block form (careerObjective / additionalInfo) ───────────────────────
+
+type TextBlockField = "careerObjective" | "additionalInfo";
+
+function TextBlockForm({ field, placeholder }: { field: TextBlockField; placeholder: string }) {
+  const { data, setData } = useResumeStore();
+  return (
+    <Textarea value={data[field] as string} onChange={(e) => setData(field, e.target.value)}
+      rows={6} placeholder={placeholder} />
+  );
+}
+
+// ─── Custom section form ──────────────────────────────────────────────────────
+
+function CustomSectionForm() {
+  const { data, setData } = useResumeStore();
+  return (
+    <div className="grid gap-4">
+      <Field label="Section Title">
+        <Input value={data.customTitle || ""} onChange={(e) => setData("customTitle", e.target.value)} placeholder="e.g. Hobbies & Interests" />
+      </Field>
+      <Field label="Section Content">
+        <Textarea value={data.customContent || ""} onChange={(e) => setData("customContent", e.target.value)} rows={6} placeholder="Enter your content here…" />
+      </Field>
+    </div>
+  );
+}
+
+// ─── Generic multi-entry form config ─────────────────────────────────────────
+
+interface GenericConfig {
+  addLabel: string;
+  titleLabel: string;
+  orgLabel?: string;
+  showDates?: boolean;
+  showLocation?: boolean;
+  showLink?: boolean;
+  showExtra?: string; // label for the 'extra' field, if needed
+  descLabel?: string;
+}
+
+const GENERIC_CONFIG: Partial<Record<SectionKey, GenericConfig>> = {
+  internships:     { addLabel: "Add internship",        titleLabel: "Role / Position",      orgLabel: "Company",        showDates: true, showLocation: true,  showLink: false, descLabel: "Description" },
+  leadership:      { addLabel: "Add entry",             titleLabel: "Role / Position",      orgLabel: "Organization",   showDates: true, showLocation: false, showLink: false, descLabel: "Description" },
+  positions:       { addLabel: "Add position",          titleLabel: "Position",             orgLabel: "Organization",   showDates: true, showLocation: false, showLink: false, descLabel: "Description" },
+  teaching:        { addLabel: "Add entry",             titleLabel: "Role / Course",        orgLabel: "Institution",    showDates: true, showLocation: false, showLink: false, descLabel: "Description" },
+  business:        { addLabel: "Add entry",             titleLabel: "Role / Title",         orgLabel: "Company",        showDates: true, showLocation: true,  showLink: false, descLabel: "Description" },
+  sales:           { addLabel: "Add entry",             titleLabel: "Role / Title",         orgLabel: "Company",        showDates: true, showLocation: false, showLink: false, descLabel: "Key achievements" },
+  marketing:       { addLabel: "Add entry",             titleLabel: "Role / Campaign",      orgLabel: "Company",        showDates: true, showLocation: false, showLink: false, descLabel: "Description" },
+  legal:           { addLabel: "Add entry",             titleLabel: "Role / Position",      orgLabel: "Firm / Court",   showDates: true, showLocation: false, showLink: false, descLabel: "Description" },
+  clinical:        { addLabel: "Add entry",             titleLabel: "Role / Rotation",      orgLabel: "Hospital / Clinic", showDates: true, showLocation: true, showLink: false, descLabel: "Description" },
+  military:        { addLabel: "Add entry",             titleLabel: "Rank / Role",          orgLabel: "Branch / Unit",  showDates: true, showLocation: false, showLink: false, showExtra: "Deployments / Commendations", descLabel: "Description" },
+  international:   { addLabel: "Add entry",             titleLabel: "Role / Program",       orgLabel: "Country / Institution", showDates: true, showLocation: true, showLink: false, descLabel: "Description" },
+  research:        { addLabel: "Add entry",             titleLabel: "Project / Study",      orgLabel: "Lab / Institution", showDates: true, showLocation: false, showLink: false, descLabel: "Description" },
+  publications:    { addLabel: "Add publication",       titleLabel: "Title",                orgLabel: "Journal / Publisher", showDates: false, showLocation: false, showLink: true, showExtra: "Authors / ISBN", descLabel: "Abstract / Notes" },
+  thesis:          { addLabel: "Add thesis",            titleLabel: "Title",                orgLabel: "University",     showDates: false, showLocation: false, showLink: true,  descLabel: "Abstract / Summary" },
+  conferences:     { addLabel: "Add conference",        titleLabel: "Conference Name",      orgLabel: "Organiser",      showDates: false, showLocation: true,  showLink: false, descLabel: "Talk / Poster title" },
+  scholarships:    { addLabel: "Add scholarship",       titleLabel: "Scholarship Name",     orgLabel: "Awarding Body",  showDates: false, showLocation: false, showLink: false, descLabel: "Description" },
+  portfolio:       { addLabel: "Add portfolio item",    titleLabel: "Project / Item Name",  orgLabel: "Client / Context", showDates: false, showLocation: false, showLink: true, descLabel: "Description" },
+  opensource:      { addLabel: "Add contribution",      titleLabel: "Project Name",         orgLabel: "Repository / Org", showDates: true, showLocation: false, showLink: true, descLabel: "Contribution details" },
+  creative:        { addLabel: "Add work",              titleLabel: "Title",                orgLabel: "Medium / Genre", showDates: false, showLocation: false, showLink: true,  descLabel: "Description" },
+  exhibitions:     { addLabel: "Add exhibition",        titleLabel: "Exhibition Name",      orgLabel: "Venue",          showDates: false, showLocation: true,  showLink: false, descLabel: "Description" },
+  performances:    { addLabel: "Add performance",       titleLabel: "Performance / Show",   orgLabel: "Venue / Platform", showDates: false, showLocation: true, showLink: false, descLabel: "Description" },
+  awards:          { addLabel: "Add award",             titleLabel: "Award Name",           orgLabel: "Awarding Body",  showDates: false, showLocation: false, showLink: false, descLabel: "Description" },
+  licenses:        { addLabel: "Add license",           titleLabel: "License Name",         orgLabel: "Issuing Authority", showDates: true, showLocation: false, showLink: false, descLabel: "Notes" },
+  patents:         { addLabel: "Add patent",            titleLabel: "Patent Title",         orgLabel: "Patent Office",  showDates: false, showLocation: false, showLink: false, showExtra: "Patent Number", descLabel: "Description" },
+  mediaFeatures:   { addLabel: "Add feature",           titleLabel: "Publication / Show",   orgLabel: "Media Outlet",   showDates: false, showLocation: false, showLink: true,  descLabel: "Topic / Quote" },
+  memberships:     { addLabel: "Add membership",        titleLabel: "Organisation Name",    orgLabel: "Role / Grade",   showDates: true, showLocation: false, showLink: false, descLabel: "Notes" },
+  speaking:        { addLabel: "Add engagement",        titleLabel: "Talk / Session Title", orgLabel: "Event / Venue",  showDates: false, showLocation: true,  showLink: false, descLabel: "Description" },
+  entrepreneurship:{ addLabel: "Add venture",           titleLabel: "Company / Project",    orgLabel: "Role",           showDates: true, showLocation: false, showLink: true,  descLabel: "Description" },
+};
+
+// ─── Generic multi-entry form ─────────────────────────────────────────────────
+
+type GenericArrayField = keyof {
+  [K in SectionKey as K extends keyof import("@/lib/resume/types").ResumeData
+    ? import("@/lib/resume/types").ResumeData[K] extends GenericEntry[]
+      ? K
+      : never
+    : never]: unknown;
+};
+
+function GenericEntryForm({ section }: { section: SectionKey }) {
+  const { data, setData } = useResumeStore();
+  const cfg = GENERIC_CONFIG[section];
+  if (!cfg) return null;
+
+  // Safe cast — we know these fields hold GenericEntry[]
+  const list = (data[section as keyof typeof data] ?? []) as GenericEntry[];
+  const field = section as GenericArrayField;
+
+  const update = (id: string, patch: Partial<GenericEntry>) =>
+    setData(field as keyof typeof data, list.map((e) => (e.id === id ? { ...e, ...patch } : e)) as typeof data[typeof field]);
+
+  const add = () =>
+    setData(field as keyof typeof data, [...list, { id: uid(), title: "" }] as typeof data[typeof field]);
+
+  const remove = (id: string) =>
+    setData(field as keyof typeof data, list.filter((e) => e.id !== id) as typeof data[typeof field]);
+
+  const move = (i: number, dir: -1 | 1) =>
+    setData(field as keyof typeof data, reorder(list, i, dir) as typeof data[typeof field]);
+
+  return (
+    <div className="grid gap-4">
+      {list.map((e, i) => (
+        <EntryCard
+          key={e.id}
+          title={e.title || `Entry ${i + 1}`}
+          onDelete={() => remove(e.id)}
+          onUp={i > 0 ? () => move(i, -1) : undefined}
+          onDown={i < list.length - 1 ? () => move(i, 1) : undefined}
+        >
+          <div className="grid gap-3 md:grid-cols-2">
+            <Field label={cfg.titleLabel}>
+              <Input value={e.title} onChange={(ev) => update(e.id, { title: ev.target.value })} />
+            </Field>
+            {cfg.orgLabel && (
+              <Field label={cfg.orgLabel}>
+                <Input value={e.organization || ""} onChange={(ev) => update(e.id, { organization: ev.target.value })} />
+              </Field>
+            )}
+            {cfg.showLocation && (
+              <Field label="Location">
+                <Input value={e.location || ""} onChange={(ev) => update(e.id, { location: ev.target.value })} />
+              </Field>
+            )}
+            {cfg.showDates && (
+              <>
+                <div className="flex items-end gap-2">
+                  <Switch checked={!!e.current} onCheckedChange={(v) => update(e.id, { current: v })} />
+                  <span className="text-sm">Current</span>
+                </div>
+                <Field label="Start date">
+                  <Input value={e.startDate || ""} onChange={(ev) => update(e.id, { startDate: ev.target.value })} placeholder="Jan 2022" />
+                </Field>
+                <Field label="End date">
+                  <Input disabled={e.current} value={e.endDate || ""} onChange={(ev) => update(e.id, { endDate: ev.target.value })} placeholder="Dec 2024" />
+                </Field>
+              </>
+            )}
+            {cfg.showLink && (
+              <Field label="Link / URL">
+                <Input value={e.link || ""} onChange={(ev) => update(e.id, { link: ev.target.value })} placeholder="https://…" />
+              </Field>
+            )}
+            {cfg.showExtra && (
+              <Field label={cfg.showExtra}>
+                <Input value={e.extra || ""} onChange={(ev) => update(e.id, { extra: ev.target.value })} />
+              </Field>
+            )}
+          </div>
+          {cfg.descLabel && (
+            <Field label={cfg.descLabel}>
+              <Textarea rows={3} value={e.description || ""} onChange={(ev) => update(e.id, { description: ev.target.value })} />
+            </Field>
+          )}
+        </EntryCard>
+      ))}
+      <Button variant="secondary" onClick={add}>
+        <Plus className="mr-2 h-4 w-4" />{cfg.addLabel}
+      </Button>
+    </div>
+  );
+}
+
+// ─── Remaining original forms ─────────────────────────────────────────────────
 
 function ProjectsForm() {
   const { data, setData } = useResumeStore();
@@ -310,8 +458,7 @@ function CertificationsForm() {
   return (
     <div className="grid gap-4">
       {list.map((c, i) => (
-        <EntryCard key={c.id} title={c.name || `Certification ${i + 1}`}
-          onDelete={() => setData("certifications", list.filter((x) => x.id !== c.id))}>
+        <EntryCard key={c.id} title={c.name || `Certification ${i + 1}`} onDelete={() => setData("certifications", list.filter((x) => x.id !== c.id))}>
           <div className="grid gap-3 md:grid-cols-2">
             <Field label="Name"><Input value={c.name} onChange={(e) => update(c.id, { name: e.target.value })} /></Field>
             <Field label="Organization"><Input value={c.organization || ""} onChange={(e) => update(c.id, { organization: e.target.value })} /></Field>
