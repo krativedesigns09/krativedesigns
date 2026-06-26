@@ -1,5 +1,8 @@
+// ============================================================
+// src/routes/_authenticated/dashboard.tsx
+// ============================================================
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -11,8 +14,26 @@ import { useAuth } from "@/lib/auth-context";
 import { useResumeStore } from "@/lib/resume/store";
 import type { ResumeData, SectionKey } from "@/lib/resume/types";
 import type { TemplateId } from "@/lib/resume/template-config";
+import {
+  isCorrectionWindowActive,
+  correctionWindowRemainingMs,
+  buildSnapshot,
+} from "@/lib/resume/fingerprint";
 import { toast } from "sonner";
-import { CheckCircle2, Clock, Copy, Download, Edit, FileText, LogOut, Plus, Shield, Trash2, XCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock,
+  Copy,
+  Download,
+  Edit,
+  FileText,
+  LogOut,
+  Plus,
+  Shield,
+  Timer,
+  Trash2,
+  XCircle,
+} from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "My Resumes — Dashboard" }] }),
@@ -31,10 +52,60 @@ interface ResumeRow {
 
 interface PaymentStatus { resume_id: string; status: string; id: string }
 
+// ---------------------------------------------------------------------------
+// Correction-window countdown (live, per resume card)
+// ---------------------------------------------------------------------------
+
+function CorrectionCountdown({ firstDownloadAt }: { firstDownloadAt: string | null }) {
+  const [ms, setMs] = useState(() => correctionWindowRemainingMs(firstDownloadAt));
+  const ref = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (!firstDownloadAt || !isCorrectionWindowActive(firstDownloadAt)) {
+      setMs(0);
+      return;
+    }
+    const tick = () => {
+      const remaining = correctionWindowRemainingMs(firstDownloadAt);
+      setMs(remaining);
+      if (remaining <= 0 && ref.current) {
+        clearInterval(ref.current);
+        ref.current = null;
+      }
+    };
+    tick();
+    ref.current = setInterval(tick, 1000);
+    return () => { if (ref.current) clearInterval(ref.current); };
+  }, [firstDownloadAt]);
+
+  if (ms <= 0) return null;
+
+  const totalSeconds = Math.ceil(ms / 1000);
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+
+  return (
+    <p className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
+      <Timer className="h-3 w-3 shrink-0" />
+      Correction window: {m}:{s.toString().padStart(2, "0")} left
+    </p>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Dashboard
+// ---------------------------------------------------------------------------
+
 function Dashboard() {
   const { user, isAdmin, signOut } = useAuth();
   const navigate = useNavigate();
-  const { setData, setSelectedSections, setTemplateId, reset, setCurrentResume } = useResumeStore();
+  const {
+    setData, setSelectedSections, setTemplateId, reset,
+    setCurrentResume, setBaselineSnapshot, setFirstDownloadAt,
+    firstDownloadAt: storeFirstDownloadAt,
+    currentResumeId,
+  } = useResumeStore();
+
   const [resumes, setResumes] = useState<ResumeRow[]>([]);
   const [payments, setPayments] = useState<Record<string, PaymentStatus>>({});
   const [loading, setLoading] = useState(true);
@@ -95,6 +166,12 @@ function Dashboard() {
     setSelectedSections(r.selected_sections);
     if (r.template_id) setTemplateId(r.template_id as TemplateId);
     setCurrentResume(r.id, r.name);
+    // Restore fingerprint baseline from the saved resume data (if any)
+    const snapshot = buildSnapshot(r.data);
+    setBaselineSnapshot(snapshot);
+    // Restore correction window: if this is the resume currently in the store,
+    // keep storeFirstDownloadAt; otherwise clear it (new context).
+    if (currentResumeId !== r.id) setFirstDownloadAt(null);
     navigate({ to: "/build/form" });
   };
 
@@ -129,6 +206,8 @@ function Dashboard() {
   const createNew = () => {
     reset();
     setCurrentResume(null, null);
+    setBaselineSnapshot(null);
+    setFirstDownloadAt(null);
     navigate({ to: "/build/sections" });
   };
 
@@ -171,6 +250,11 @@ function Dashboard() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {resumes.map((r) => {
               const pay = payments[r.id];
+              // Show correction-window countdown only for the resume currently
+              // in the store (the one the user last downloaded).
+              const isCurrentResume = r.id === currentResumeId;
+              const firstDlAt = isCurrentResume ? storeFirstDownloadAt : null;
+
               return (
                 <Card key={r.id} className="overflow-hidden">
                   <CardContent className="space-y-3 p-4">
@@ -181,6 +265,12 @@ function Dashboard() {
                     <p className="text-xs text-muted-foreground">
                       Updated {new Date(r.updated_at).toLocaleDateString()} · {r.download_count} downloads
                     </p>
+
+                    {/* Correction window countdown */}
+                    {pay?.status === "approved" && isCurrentResume && (
+                      <CorrectionCountdown firstDownloadAt={firstDlAt} />
+                    )}
+
                     {pay?.status === "approved" && (
                       <Button size="sm" className="w-full" onClick={() => downloadResume(r)}>
                         <Download className="mr-2 h-3.5 w-3.5" />Download Resume
