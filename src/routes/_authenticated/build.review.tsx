@@ -10,6 +10,7 @@ import { useHydrated } from "@/hooks/use-hydrated";
 import { SECTIONS, ADDITIONAL_SECTION_GROUPS } from "@/lib/resume/types";
 import { adminConfig } from "@/lib/resume/admin-config";
 import { getTemplate } from "@/lib/resume/template-config";
+import { ResourceLinksPanel } from "@/components/builder/BuilderContentPanels";
 
 export const Route = createFileRoute("/_authenticated/build/review")({
   head: () => ({
