@@ -93,7 +93,7 @@ function slugify(str: string) {
 const defaultResourceForm = {
   title: "", slug: "", excerpt: "", content: "",
   category_id: "", status: "draft", published_at: "",
-  meta_title: "", meta_description: "",
+  meta_title: "", meta_description: "", builder_context: "",
 };
 const defaultCategoryForm = { name: "", slug: "", description: "" };
 const defaultFaqForm = {
