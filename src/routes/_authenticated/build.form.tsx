@@ -148,6 +148,8 @@ function BuildForm() {
               </div>
             </motion.div>
           </AnimatePresence>
+
+          {sectionKey === "summary" && <SummaryGuidePanel />}
         </section>
 
         {/* Live preview (desktop) */}
