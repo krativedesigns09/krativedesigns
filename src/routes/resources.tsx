@@ -34,7 +34,8 @@ interface Resource {
   slug: string;
   excerpt: string;
   published_at: string | null;
-  resource_categories: { name: string; slug: string } | null;
+  category_id: string | null;
+  resource_categories: { id: string; name: string; slug: string } | null;
 }
 
 interface Category {
@@ -62,21 +63,40 @@ function ResourcesPage() {
 
   useEffect(() => {
     const load = async () => {
-      const [{ data: r }, { data: c }] = await Promise.all([
-        supabase
+      try {
+        // Fetch resources with LEFT JOIN to categories
+        const { data: r, error: resourcesError } = await supabase
           .from("resources")
-          .select("id, title, slug, excerpt, published_at, resource_categories(name, slug)")
+          .select("id, title, slug, excerpt, published_at, category_id, resource_categories!left(id, name, slug)")
           .eq("status", "published")
-          .order("published_at", { ascending: false }),
-        supabase
+          .order("published_at", { ascending: false });
+
+        if (resourcesError) {
+          console.error("Error fetching resources:", resourcesError);
+          setResources([]);
+        } else {
+          setResources((r ?? []) as Resource[]);
+        }
+
+        // Fetch categories
+        const { data: c, error: categoriesError } = await supabase
           .from("resource_categories")
           .select("id, name, slug")
-          .order("display_order", { ascending: true }),
-      ]);
-      setResources((r ?? []) as Resource[]);
-      setCategories((c ?? []) as Category[]);
-      setLoading(false);
+          .order("display_order", { ascending: true });
+
+        if (categoriesError) {
+          console.error("Error fetching categories:", categoriesError);
+          setCategories([]);
+        } else {
+          setCategories((c ?? []) as Category[]);
+        }
+      } catch (error) {
+        console.error("Error loading resources:", error);
+      } finally {
+        setLoading(false);
+      }
     };
+
     load();
   }, []);
 
@@ -87,7 +107,7 @@ function ResourcesPage() {
       r.excerpt.toLowerCase().includes(search.toLowerCase());
     const matchesCategory =
       activeCategory === "all" ||
-      r.resource_categories?.slug === activeCategory;
+      (r.resource_categories && r.resource_categories.slug === activeCategory);
     return matchesSearch && matchesCategory;
   });
 
