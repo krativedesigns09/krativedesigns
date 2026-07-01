@@ -10,6 +10,7 @@ import { useHydrated } from "@/hooks/use-hydrated";
 import { SECTIONS, ADDITIONAL_SECTION_GROUPS } from "@/lib/resume/types";
 import { adminConfig } from "@/lib/resume/admin-config";
 import { getTemplate } from "@/lib/resume/template-config";
+import { ResourceLinksPanel } from "@/components/builder/BuilderContentPanels";
 
 export const Route = createFileRoute("/_authenticated/build/review")({
   head: () => ({
@@ -100,6 +101,8 @@ function Review() {
           <div className="overflow-hidden rounded-2xl border bg-muted/20 p-2 sm:p-4">
             <ResumePreview data={data} selectedSections={selectedSections} templateId={templateId} />
           </div>
+
+          <ResourceLinksPanel />
         </section>
       </main>
     </div>

@@ -2,6 +2,7 @@
 // src/routes/_authenticated/build.sections.tsx
 // ============================================================
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { SectionsGuidePanel } from "@/components/builder/BuilderContentPanels";
 import { motion } from "framer-motion";
 import {
   ArrowRight, BadgeCheck, Briefcase, ChevronDown, ChevronRight,
@@ -201,6 +202,8 @@ function SectionsPicker() {
             Continue <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </div>
+
+        <SectionsGuidePanel />
       </main>
     </div>
   );

@@ -56,6 +56,7 @@ interface Resource {
   id: string; title: string; slug: string; excerpt: string; content: string;
   category_id: string | null; status: string; published_at: string | null;
   meta_title: string; meta_description: string; created_at: string; updated_at: string;
+  builder_context?: string | null;
   resource_categories?: { name: string; slug: string } | null;
 }
 interface Faq {
@@ -93,7 +94,7 @@ function slugify(str: string) {
 const defaultResourceForm = {
   title: "", slug: "", excerpt: "", content: "",
   category_id: "", status: "draft", published_at: "",
-  meta_title: "", meta_description: "",
+  meta_title: "", meta_description: "", builder_context: "",
 };
 const defaultCategoryForm = { name: "", slug: "", description: "" };
 const defaultFaqForm = {
@@ -309,6 +310,7 @@ function AdminPage() {
       category_id: r.category_id ?? "", status: r.status,
       published_at: r.published_at ? r.published_at.slice(0, 16) : "",
       meta_title: r.meta_title, meta_description: r.meta_description,
+      builder_context: r.builder_context ?? "",
     });
     setResourceDialog(true);
   };
@@ -326,6 +328,7 @@ function AdminPage() {
         : null,
       meta_title: resourceForm.meta_title.trim(),
       meta_description: resourceForm.meta_description.trim(),
+      builder_context: resourceForm.builder_context || null,
       created_by: user?.id,
     };
     const { error } = editingResource
@@ -770,8 +773,16 @@ function AdminPage() {
             {/* FAQs */}
             {tab === "faqs" && (
               <SectionCard title="FAQs" desc="Manage frequently asked questions. Set 'Page context' to control where each FAQ appears.">
-                <div className="rounded-lg border bg-muted/20 p-3 text-xs text-muted-foreground">
-                  <strong>Page context:</strong> "homepage" shows on the homepage · "faq" shows on /faq · "resources" shows on resource pages · "all" shows everywhere
+                <div className="rounded-lg border bg-muted/20 p-3 text-xs text-muted-foreground space-y-1">
+                  <p><strong>Page context values:</strong></p>
+                  <ul className="ml-4 list-disc space-y-0.5">
+                    <li><code>homepage</code> — homepage only</li>
+                    <li><code>faq</code> — /faq page</li>
+                    <li><code>resources</code> — /resources pages</li>
+                    <li><code>sections_builder</code> — collapsible panel on the Pick Your Sections page</li>
+                    <li><code>summary_builder</code> — collapsible panel on the Professional Summary form step</li>
+                    <li><code>all</code> — everywhere</li>
+                  </ul>
                 </div>
                 <Button size="sm" onClick={openNewFaq}>
                   <Plus className="mr-1.5 h-4 w-4" />Add FAQ
@@ -920,6 +931,20 @@ function AdminPage() {
               </div>
             )}
             <div className="space-y-1">
+              <Label>Show on Download page</Label>
+              <Select
+                value={resourceForm.builder_context || "_none"}
+                onValueChange={(v) => setResourceForm((f) => ({ ...f, builder_context: v === "_none" ? "" : v }))}
+              >
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="_none">No — standard article only</SelectItem>
+                  <SelectItem value="download">Yes — show as a card on the Review &amp; Download page</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">Published resources with this set to "Yes" appear in the "More resources" panel after users finish their resume.</p>
+            </div>
+            <div className="space-y-1">
               <Label>Excerpt (short summary shown on listing)</Label>
               <Textarea value={resourceForm.excerpt} onChange={(e) => setResourceForm((f) => ({ ...f, excerpt: e.target.value }))} rows={2} placeholder="A brief description of what this resource covers…" />
             </div>
@@ -1014,6 +1039,8 @@ function AdminPage() {
                     <SelectItem value="homepage">Homepage only</SelectItem>
                     <SelectItem value="faq">FAQ page only</SelectItem>
                     <SelectItem value="resources">Resources pages</SelectItem>
+                    <SelectItem value="sections_builder">Section Picker page (builder)</SelectItem>
+                    <SelectItem value="summary_builder">Summary step (builder)</SelectItem>
                     <SelectItem value="all">All pages</SelectItem>
                   </SelectContent>
                 </Select>

@@ -116,7 +116,7 @@ export function buildSnapshot(data: ResumeData): string {
 
   // High-weight fields
   HIGH_FIELDS.forEach((f) => {
-    parts.push(`H:${f}=${toText((data.personal as Record<string, unknown>)[f as string])}`);
+    parts.push(`H:${f}=${toText((data.personal as unknown as Record<string, unknown>)[f as string])}`);
   });
 
   // Medium-weight fields
@@ -153,7 +153,7 @@ export function compareSnapshot(
   const highWeight = 60 / HIGH_FIELDS.length;
   HIGH_FIELDS.forEach((f) => {
     const key = `H:${f}`;
-    const currentVal = toText((current.personal as Record<string, unknown>)[f as string]);
+    const currentVal = toText((current.personal as unknown as Record<string, unknown>)[f as string]);
     const storedVal = stored[key] ?? "";
     highScore += fieldSim(currentVal, storedVal) * highWeight;
   });
@@ -199,7 +199,7 @@ export function hasIdentityChange(
   });
   return HIGH_FIELDS.some((f) => {
     const key = `H:${f}`;
-    const currentVal = toText((current.personal as Record<string, unknown>)[f as string]);
+    const currentVal = toText((current.personal as unknown as Record<string, unknown>)[f as string]);
     const storedVal = stored[key] ?? "";
     // Only flag if there's an actual stored value (non-empty baseline)
     if (!storedVal) return false;
