@@ -310,6 +310,7 @@ function AdminPage() {
       category_id: r.category_id ?? "", status: r.status,
       published_at: r.published_at ? r.published_at.slice(0, 16) : "",
       meta_title: r.meta_title, meta_description: r.meta_description,
+      builder_context: r.builder_context ?? "",
     });
     setResourceDialog(true);
   };
