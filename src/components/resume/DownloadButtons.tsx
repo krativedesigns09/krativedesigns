@@ -245,7 +245,7 @@ export function DownloadButtons() {
 
       // Increment download_count on the server (best-effort)
       if (currentResumeId) {
-        await supabase.rpc("increment_download_count" as never, { resume_id: currentResumeId }).catch(() => {
+        await (supabase.rpc as unknown as (fn: string, args: Record<string, unknown>) => Promise<unknown> & { catch: (cb: (e: unknown) => void) => Promise<unknown> })("increment_download_count", { resume_id: currentResumeId }).catch(() => {
           // Fallback: manual increment
           supabase
             .from("resumes")
