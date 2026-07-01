@@ -2,6 +2,7 @@
 // src/routes/_authenticated/build.sections.tsx
 // ============================================================
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { SectionsGuidePanel } from "@/components/builder/BuilderContentPanels";
 import { motion } from "framer-motion";
 import {
   ArrowRight, BadgeCheck, Briefcase, ChevronDown, ChevronRight,
