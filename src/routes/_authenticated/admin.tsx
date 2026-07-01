@@ -328,6 +328,7 @@ function AdminPage() {
         : null,
       meta_title: resourceForm.meta_title.trim(),
       meta_description: resourceForm.meta_description.trim(),
+      builder_context: resourceForm.builder_context || null,
       created_by: user?.id,
     };
     const { error } = editingResource
