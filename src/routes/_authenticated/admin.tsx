@@ -56,6 +56,7 @@ interface Resource {
   id: string; title: string; slug: string; excerpt: string; content: string;
   category_id: string | null; status: string; published_at: string | null;
   meta_title: string; meta_description: string; created_at: string; updated_at: string;
+  builder_context?: string | null;
   resource_categories?: { name: string; slug: string } | null;
 }
 interface Faq {
