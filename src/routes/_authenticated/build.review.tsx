@@ -101,6 +101,8 @@ function Review() {
           <div className="overflow-hidden rounded-2xl border bg-muted/20 p-2 sm:p-4">
             <ResumePreview data={data} selectedSections={selectedSections} templateId={templateId} />
           </div>
+
+          <ResourceLinksPanel />
         </section>
       </main>
     </div>
