@@ -13,6 +13,7 @@ import { SectionForm } from "@/components/resume/SectionForm";
 import { ResumePreview } from "@/components/resume/ResumePreview";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { adminConfig } from "@/lib/resume/admin-config";
+import { SummaryGuidePanel } from "@/components/builder/BuilderContentPanels";
 
 export const Route = createFileRoute("/_authenticated/build/form")({
   head: () => ({
