@@ -931,6 +931,20 @@ function AdminPage() {
               </div>
             )}
             <div className="space-y-1">
+              <Label>Show on Download page</Label>
+              <Select
+                value={resourceForm.builder_context || "_none"}
+                onValueChange={(v) => setResourceForm((f) => ({ ...f, builder_context: v === "_none" ? "" : v }))}
+              >
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="_none">No — standard article only</SelectItem>
+                  <SelectItem value="download">Yes — show as a card on the Review &amp; Download page</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">Published resources with this set to "Yes" appear in the "More resources" panel after users finish their resume.</p>
+            </div>
+            <div className="space-y-1">
               <Label>Excerpt (short summary shown on listing)</Label>
               <Textarea value={resourceForm.excerpt} onChange={(e) => setResourceForm((f) => ({ ...f, excerpt: e.target.value }))} rows={2} placeholder="A brief description of what this resource covers…" />
             </div>
