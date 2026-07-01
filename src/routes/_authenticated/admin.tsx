@@ -1025,6 +1025,8 @@ function AdminPage() {
                     <SelectItem value="homepage">Homepage only</SelectItem>
                     <SelectItem value="faq">FAQ page only</SelectItem>
                     <SelectItem value="resources">Resources pages</SelectItem>
+                    <SelectItem value="sections_builder">Section Picker page (builder)</SelectItem>
+                    <SelectItem value="summary_builder">Summary step (builder)</SelectItem>
                     <SelectItem value="all">All pages</SelectItem>
                   </SelectContent>
                 </Select>
