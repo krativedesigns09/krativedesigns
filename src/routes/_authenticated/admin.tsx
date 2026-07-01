@@ -773,8 +773,16 @@ function AdminPage() {
             {/* FAQs */}
             {tab === "faqs" && (
               <SectionCard title="FAQs" desc="Manage frequently asked questions. Set 'Page context' to control where each FAQ appears.">
-                <div className="rounded-lg border bg-muted/20 p-3 text-xs text-muted-foreground">
-                  <strong>Page context:</strong> "homepage" shows on the homepage · "faq" shows on /faq · "resources" shows on resource pages · "all" shows everywhere
+                <div className="rounded-lg border bg-muted/20 p-3 text-xs text-muted-foreground space-y-1">
+                  <p><strong>Page context values:</strong></p>
+                  <ul className="ml-4 list-disc space-y-0.5">
+                    <li><code>homepage</code> — homepage only</li>
+                    <li><code>faq</code> — /faq page</li>
+                    <li><code>resources</code> — /resources pages</li>
+                    <li><code>sections_builder</code> — collapsible panel on the Pick Your Sections page</li>
+                    <li><code>summary_builder</code> — collapsible panel on the Professional Summary form step</li>
+                    <li><code>all</code> — everywhere</li>
+                  </ul>
                 </div>
                 <Button size="sm" onClick={openNewFaq}>
                   <Plus className="mr-1.5 h-4 w-4" />Add FAQ
