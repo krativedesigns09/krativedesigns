@@ -1036,24 +1036,30 @@ function AdminPage() {
               <Label>Answer *</Label>
               <Textarea value={faqForm.answer} onChange={(e) => setFaqForm((f) => ({ ...f, answer: e.target.value }))} rows={4} placeholder="After building your resume, click the Download button…" />
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1">
-                <Label>Category</Label>
-                <Input value={faqForm.category} onChange={(e) => setFaqForm((f) => ({ ...f, category: e.target.value }))} placeholder="General" />
-              </div>
-              <div className="space-y-1">
-                <Label>Page context</Label>
-                <Select value={faqForm.page_context} onValueChange={(v) => setFaqForm((f) => ({ ...f, page_context: v }))}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="homepage">Homepage only</SelectItem>
-                    <SelectItem value="faq">FAQ page only</SelectItem>
-                    <SelectItem value="resources">Resources pages</SelectItem>
-                    <SelectItem value="sections_builder">Section Picker page (builder)</SelectItem>
-                    <SelectItem value="summary_builder">Summary step (builder)</SelectItem>
-                    <SelectItem value="all">All pages</SelectItem>
-                  </SelectContent>
-                </Select>
+            <div className="space-y-1">
+              <Label>Category</Label>
+              <Input value={faqForm.category} onChange={(e) => setFaqForm((f) => ({ ...f, category: e.target.value }))} placeholder="General" />
+            </div>
+            <div className="space-y-2">
+              <Label>Display locations</Label>
+              <p className="text-xs text-muted-foreground">Select every page where this FAQ should appear.</p>
+              <div className="grid grid-cols-1 gap-2 rounded-lg border p-3 sm:grid-cols-2">
+                {LOCATION_OPTIONS.map((opt) => {
+                  const active = parseLocations(faqForm.page_context).includes(opt.value);
+                  return (
+                    <label key={opt.value} className="flex items-center gap-2 text-sm cursor-pointer">
+                      <Checkbox
+                        checked={active}
+                        onCheckedChange={(v) => {
+                          const cur = parseLocations(faqForm.page_context);
+                          const next = v ? [...cur, opt.value] : cur.filter((x) => x !== opt.value);
+                          setFaqForm((f) => ({ ...f, page_context: serializeLocations(next) || "homepage" }));
+                        }}
+                      />
+                      <span>{opt.label}</span>
+                    </label>
+                  );
+                })}
               </div>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
