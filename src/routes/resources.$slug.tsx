@@ -8,24 +8,12 @@ import { AdSlot } from "@/components/AdSlot";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/resources/$slug")({
-  head: (context) => {
-    const { resource } = context.context || {};
-    return {
-      meta: [
-        { 
-          title: resource?.meta_title || resource?.title || "Resource — Resume Builder Pro" 
-        },
-        { 
-          name: "description", 
-          content: resource?.meta_description || resource?.excerpt || "Resume tips and career guidance." 
-        },
-        ...(resource?.title ? [
-          { property: "og:title", content: resource.meta_title || resource.title },
-          { property: "og:description", content: resource.meta_description || resource.excerpt || "" },
-        ] : []),
-      ],
-    };
-  },
+  head: () => ({
+    meta: [
+      { title: "Resource — Resume Builder Pro" },
+      { name: "description", content: "Resume tips and career guidance." },
+    ],
+  }),
   component: ResourceDetailPage,
 });
 
