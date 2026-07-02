@@ -232,12 +232,13 @@ function HomepageFaqs() {
   useEffect(() => {
     supabase
       .from("faqs")
-      .select("id, question, answer, category")
-      .in("page_context", ["homepage", "all"])
+      .select("id, question, answer, category, page_context")
       .eq("is_active", true)
       .order("display_order", { ascending: true })
       .then(({ data }) => {
-        if (data && data.length > 0) setFaqs(data as FaqItem[]);
+        const rows = ((data ?? []) as (FaqItem & { page_context: string | null })[])
+          .filter((f) => matchesLocation(f.page_context, "homepage"));
+        if (rows.length > 0) setFaqs(rows);
       });
   }, []);
 
