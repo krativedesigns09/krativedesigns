@@ -18,6 +18,7 @@ import { adminConfig } from "@/lib/resume/admin-config";
 import { useAuth } from "@/lib/auth-context";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AdSlot } from "@/components/AdSlot";
+import { matchesLocation } from "@/lib/content-locations";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")(

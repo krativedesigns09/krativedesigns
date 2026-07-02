@@ -4,6 +4,7 @@ import { ChevronDown, ChevronUp, HelpCircle } from "lucide-react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AdSlot } from "@/components/AdSlot";
 import { supabase } from "@/integrations/supabase/client";
+import { matchesLocation } from "@/lib/content-locations";
 
 export const Route = createFileRoute("/faq")({
   head: () => ({
