@@ -20,6 +20,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ResourcesIndexRouteImport } from './routes/resources.index'
 import { Route as ResourcesSlugRouteImport } from './routes/resources.$slug'
 import { Route as AuthenticatedServicesRouteImport } from './routes/_authenticated/services'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -83,6 +84,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ResourcesIndexRoute = ResourcesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ResourcesRoute,
 } as any)
 const ResourcesSlugRoute = ResourcesSlugRouteImport.update({
   id: '/$slug',
@@ -149,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/services': typeof AuthenticatedServicesRoute
   '/resources/$slug': typeof ResourcesSlugRoute
+  '/resources/': typeof ResourcesIndexRoute
   '/build/form': typeof AuthenticatedBuildFormRoute
   '/build/review': typeof AuthenticatedBuildReviewRoute
   '/build/sections': typeof AuthenticatedBuildSectionsRoute
@@ -163,13 +170,13 @@ export interface FileRoutesByTo {
   '/disclaimer': typeof DisclaimerRoute
   '/faq': typeof FaqRoute
   '/privacy': typeof PrivacyRoute
-  '/resources': typeof ResourcesRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/services': typeof AuthenticatedServicesRoute
   '/resources/$slug': typeof ResourcesSlugRoute
+  '/resources': typeof ResourcesIndexRoute
   '/build/form': typeof AuthenticatedBuildFormRoute
   '/build/review': typeof AuthenticatedBuildReviewRoute
   '/build/sections': typeof AuthenticatedBuildSectionsRoute
@@ -193,6 +200,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/services': typeof AuthenticatedServicesRoute
   '/resources/$slug': typeof ResourcesSlugRoute
+  '/resources/': typeof ResourcesIndexRoute
   '/_authenticated/build/form': typeof AuthenticatedBuildFormRoute
   '/_authenticated/build/review': typeof AuthenticatedBuildReviewRoute
   '/_authenticated/build/sections': typeof AuthenticatedBuildSectionsRoute
@@ -216,6 +224,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/services'
     | '/resources/$slug'
+    | '/resources/'
     | '/build/form'
     | '/build/review'
     | '/build/sections'
@@ -230,13 +239,13 @@ export interface FileRouteTypes {
     | '/disclaimer'
     | '/faq'
     | '/privacy'
-    | '/resources'
     | '/sitemap.xml'
     | '/terms'
     | '/admin'
     | '/dashboard'
     | '/services'
     | '/resources/$slug'
+    | '/resources'
     | '/build/form'
     | '/build/review'
     | '/build/sections'
@@ -259,6 +268,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/services'
     | '/resources/$slug'
+    | '/resources/'
     | '/_authenticated/build/form'
     | '/_authenticated/build/review'
     | '/_authenticated/build/sections'
@@ -359,6 +369,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/resources/': {
+      id: '/resources/'
+      path: '/'
+      fullPath: '/resources/'
+      preLoaderRoute: typeof ResourcesIndexRouteImport
+      parentRoute: typeof ResourcesRoute
+    }
     '/resources/$slug': {
       id: '/resources/$slug'
       path: '/$slug'
@@ -452,10 +469,12 @@ const AuthenticatedRouteRouteWithChildren =
 
 interface ResourcesRouteChildren {
   ResourcesSlugRoute: typeof ResourcesSlugRoute
+  ResourcesIndexRoute: typeof ResourcesIndexRoute
 }
 
 const ResourcesRouteChildren: ResourcesRouteChildren = {
   ResourcesSlugRoute: ResourcesSlugRoute,
+  ResourcesIndexRoute: ResourcesIndexRoute,
 }
 
 const ResourcesRouteWithChildren = ResourcesRoute._addFileChildren(

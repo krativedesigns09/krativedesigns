@@ -23,6 +23,8 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { Checkbox } from "@/components/ui/checkbox";
+import { LOCATION_OPTIONS, parseLocations, serializeLocations } from "@/lib/content-locations";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -930,19 +932,27 @@ function AdminPage() {
                 <Input type="datetime-local" value={resourceForm.published_at} onChange={(e) => setResourceForm((f) => ({ ...f, published_at: e.target.value }))} />
               </div>
             )}
-            <div className="space-y-1">
-              <Label>Show on Download page</Label>
-              <Select
-                value={resourceForm.builder_context || "_none"}
-                onValueChange={(v) => setResourceForm((f) => ({ ...f, builder_context: v === "_none" ? "" : v }))}
-              >
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="_none">No — standard article only</SelectItem>
-                  <SelectItem value="download">Yes — show as a card on the Review &amp; Download page</SelectItem>
-                </SelectContent>
-              </Select>
-              <p className="text-xs text-muted-foreground">Published resources with this set to "Yes" appear in the "More resources" panel after users finish their resume.</p>
+            <div className="space-y-2">
+              <Label>Display locations</Label>
+              <p className="text-xs text-muted-foreground">Select every page where this resource card should appear. Leave empty to only show on the standard article page.</p>
+              <div className="grid grid-cols-1 gap-2 rounded-lg border p-3 sm:grid-cols-2">
+                {LOCATION_OPTIONS.map((opt) => {
+                  const active = parseLocations(resourceForm.builder_context).includes(opt.value);
+                  return (
+                    <label key={opt.value} className="flex items-center gap-2 text-sm cursor-pointer">
+                      <Checkbox
+                        checked={active}
+                        onCheckedChange={(v) => {
+                          const cur = parseLocations(resourceForm.builder_context);
+                          const next = v ? [...cur, opt.value] : cur.filter((x) => x !== opt.value);
+                          setResourceForm((f) => ({ ...f, builder_context: serializeLocations(next) }));
+                        }}
+                      />
+                      <span>{opt.label}</span>
+                    </label>
+                  );
+                })}
+              </div>
             </div>
             <div className="space-y-1">
               <Label>Excerpt (short summary shown on listing)</Label>
@@ -1026,24 +1036,30 @@ function AdminPage() {
               <Label>Answer *</Label>
               <Textarea value={faqForm.answer} onChange={(e) => setFaqForm((f) => ({ ...f, answer: e.target.value }))} rows={4} placeholder="After building your resume, click the Download button…" />
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1">
-                <Label>Category</Label>
-                <Input value={faqForm.category} onChange={(e) => setFaqForm((f) => ({ ...f, category: e.target.value }))} placeholder="General" />
-              </div>
-              <div className="space-y-1">
-                <Label>Page context</Label>
-                <Select value={faqForm.page_context} onValueChange={(v) => setFaqForm((f) => ({ ...f, page_context: v }))}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="homepage">Homepage only</SelectItem>
-                    <SelectItem value="faq">FAQ page only</SelectItem>
-                    <SelectItem value="resources">Resources pages</SelectItem>
-                    <SelectItem value="sections_builder">Section Picker page (builder)</SelectItem>
-                    <SelectItem value="summary_builder">Summary step (builder)</SelectItem>
-                    <SelectItem value="all">All pages</SelectItem>
-                  </SelectContent>
-                </Select>
+            <div className="space-y-1">
+              <Label>Category</Label>
+              <Input value={faqForm.category} onChange={(e) => setFaqForm((f) => ({ ...f, category: e.target.value }))} placeholder="General" />
+            </div>
+            <div className="space-y-2">
+              <Label>Display locations</Label>
+              <p className="text-xs text-muted-foreground">Select every page where this FAQ should appear.</p>
+              <div className="grid grid-cols-1 gap-2 rounded-lg border p-3 sm:grid-cols-2">
+                {LOCATION_OPTIONS.map((opt) => {
+                  const active = parseLocations(faqForm.page_context).includes(opt.value);
+                  return (
+                    <label key={opt.value} className="flex items-center gap-2 text-sm cursor-pointer">
+                      <Checkbox
+                        checked={active}
+                        onCheckedChange={(v) => {
+                          const cur = parseLocations(faqForm.page_context);
+                          const next = v ? [...cur, opt.value] : cur.filter((x) => x !== opt.value);
+                          setFaqForm((f) => ({ ...f, page_context: serializeLocations(next) || "homepage" }));
+                        }}
+                      />
+                      <span>{opt.label}</span>
+                    </label>
+                  );
+                })}
               </div>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">

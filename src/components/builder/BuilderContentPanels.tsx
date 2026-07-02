@@ -1,15 +1,16 @@
 // Collapsible content panels that pull FAQ/Resource entries from the CMS.
-// All three panels render nothing when the corresponding CMS collection is empty.
+// Placement is driven by CSV location tags stored on each row.
 import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { supabase } from "@/integrations/supabase/client";
+import { matchesLocation } from "@/lib/content-locations";
 
-type Faq = { id: string; question: string; answer: string };
-type Resource = { id: string; title: string; slug: string; excerpt: string };
+type Faq = { id: string; question: string; answer: string; page_context: string | null };
+type Resource = { id: string; title: string; slug: string; excerpt: string; builder_context: string | null };
 
-function useFaqs(pageContext: string) {
+function useFaqs(target: string) {
   const [faqs, setFaqs] = useState<Faq[] | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -17,27 +18,27 @@ function useFaqs(pageContext: string) {
       try {
         const { data, error } = await supabase
           .from("faqs")
-          .select("id, question, answer")
-          .eq("page_context", pageContext)
+          .select("id, question, answer, page_context")
           .eq("is_active", true)
           .order("display_order", { ascending: true });
         if (cancelled) return;
         if (error) { setFaqs([]); return; }
-        setFaqs((data ?? []) as Faq[]);
+        const filtered = ((data ?? []) as Faq[]).filter((f) => matchesLocation(f.page_context, target));
+        setFaqs(filtered);
       } catch {
         if (!cancelled) setFaqs([]);
       }
     })();
     return () => { cancelled = true; };
-  }, [pageContext]);
+  }, [target]);
   return faqs;
 }
 
 function FaqCollapsiblePanel({
-  ariaLabel, toggleLabel, pageContext,
-}: { ariaLabel: string; toggleLabel: string; pageContext: string }) {
+  ariaLabel, toggleLabel, target,
+}: { ariaLabel: string; toggleLabel: string; target: string }) {
   const [open, setOpen] = useState(false);
-  const faqs = useFaqs(pageContext);
+  const faqs = useFaqs(target);
   if (!faqs || faqs.length === 0) return null;
   return (
     <section aria-label={ariaLabel} className="mt-10">
@@ -66,7 +67,7 @@ export function SectionsGuidePanel() {
     <FaqCollapsiblePanel
       ariaLabel="Section selection guide"
       toggleLabel="Which sections should you choose?"
-      pageContext="sections_builder"
+      target="sections_builder"
     />
   );
 }
@@ -76,7 +77,27 @@ export function SummaryGuidePanel() {
     <FaqCollapsiblePanel
       ariaLabel="Professional summary writing guide"
       toggleLabel="How to write a strong professional summary"
-      pageContext="summary_builder"
+      target="summary_builder"
+    />
+  );
+}
+
+export function BuilderFaqPanel() {
+  return (
+    <FaqCollapsiblePanel
+      ariaLabel="Resume builder tips"
+      toggleLabel="Tips while building your resume"
+      target="resume_builder"
+    />
+  );
+}
+
+export function DownloadFaqPanel() {
+  return (
+    <FaqCollapsiblePanel
+      ariaLabel="Download help"
+      toggleLabel="Common questions before you download"
+      target="download_success"
     />
   );
 }
@@ -90,13 +111,15 @@ export function ResourceLinksPanel() {
       try {
         const { data, error } = await supabase
           .from("resources")
-          .select("id, title, slug, excerpt")
+          .select("id, title, slug, excerpt, builder_context")
           .eq("status", "published")
-          .eq("builder_context", "download")
           .order("published_at", { ascending: false });
         if (cancelled) return;
         if (error) { setResources([]); return; }
-        setResources((data ?? []) as Resource[]);
+        const filtered = ((data ?? []) as Resource[]).filter(
+          (r) => matchesLocation(r.builder_context, "download_success"),
+        );
+        setResources(filtered);
       } catch {
         if (!cancelled) setResources([]);
       }

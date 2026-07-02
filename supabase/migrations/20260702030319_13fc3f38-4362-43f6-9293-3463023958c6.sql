@@ -1,0 +1,1 @@
+ALTER TABLE public.faqs DROP CONSTRAINT IF EXISTS faqs_page_context_check;

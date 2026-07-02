@@ -4,6 +4,7 @@ import { ChevronDown, ChevronUp, HelpCircle } from "lucide-react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AdSlot } from "@/components/AdSlot";
 import { supabase } from "@/integrations/supabase/client";
+import { matchesLocation } from "@/lib/content-locations";
 
 export const Route = createFileRoute("/faq")({
   head: () => ({
@@ -49,12 +50,13 @@ function FaqPage() {
   useEffect(() => {
     supabase
       .from("faqs")
-      .select("id, question, answer, category")
-      .in("page_context", ["faq", "all"])
+      .select("id, question, answer, category, page_context")
       .eq("is_active", true)
       .order("display_order", { ascending: true })
       .then(({ data }) => {
-        setFaqs((data ?? []) as FaqItem[]);
+        const rows = ((data ?? []) as (FaqItem & { page_context: string | null })[])
+          .filter((f) => matchesLocation(f.page_context, "faq"));
+        setFaqs(rows);
         setLoading(false);
       });
   }, []);

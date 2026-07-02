@@ -18,6 +18,7 @@ import { adminConfig } from "@/lib/resume/admin-config";
 import { useAuth } from "@/lib/auth-context";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AdSlot } from "@/components/AdSlot";
+import { matchesLocation } from "@/lib/content-locations";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")(
@@ -232,12 +233,13 @@ function HomepageFaqs() {
   useEffect(() => {
     supabase
       .from("faqs")
-      .select("id, question, answer, category")
-      .in("page_context", ["homepage", "all"])
+      .select("id, question, answer, category, page_context")
       .eq("is_active", true)
       .order("display_order", { ascending: true })
       .then(({ data }) => {
-        if (data && data.length > 0) setFaqs(data as FaqItem[]);
+        const rows = ((data ?? []) as (FaqItem & { page_context: string | null })[])
+          .filter((f) => matchesLocation(f.page_context, "homepage"));
+        if (rows.length > 0) setFaqs(rows);
       });
   }, []);
 
