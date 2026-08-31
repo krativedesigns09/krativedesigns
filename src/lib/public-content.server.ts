@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import type { SiteSettings } from "./site-settings";
+import { defaultSettings, type SiteSettings } from "./site-settings";
 
 export interface PublicFaq {
   id: string;
@@ -119,6 +119,25 @@ export async function getPublicResource(slug: string) {
   return { resource, related };
 }
 
+export async function getPublishedResourceSitemapEntries() {
+  const pageSize = 1000;
+  const entries: { slug: string; updated_at: string }[] = [];
+
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await getPublicClient()
+      .from("resources")
+      .select("slug, updated_at")
+      .eq("status", "published")
+      .order("id", { ascending: true })
+      .range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    entries.push(...((data ?? []) as { slug: string; updated_at: string }[]));
+    if (!data || data.length < pageSize) break;
+  }
+
+  return entries;
+}
+
 function deepMerge<T extends object>(base: T, override: Partial<T>): T {
   const result = { ...base } as T;
   for (const key in override) {
@@ -147,7 +166,7 @@ export async function getPublicSiteSettings() {
     .eq("id", 1)
     .maybeSingle();
   if (error) throw error;
-  if (!data?.settings) return null;
+  if (!data?.settings) return defaultSettings;
 
-  return data.settings as Partial<SiteSettings>;
+  return deepMerge(defaultSettings, data.settings as Partial<SiteSettings>);
 }

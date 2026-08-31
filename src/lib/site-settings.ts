@@ -109,12 +109,12 @@ export const defaultSettings: SiteSettings = {
     title: "Resume Builder Pro — ATS-friendly resumes in minutes",
     description: "Generate a clean ATS-friendly resume tailored to you.",
     keywords: "resume builder, ATS resume, cv builder",
-    siteUrl: "https://krativedesigns.lovable.app",
+    siteUrl: "https://krativeresume.lovable.app",
     ogImage: "",
   },
   organization: {
     name: "Resume Builder Pro",
-    url: "https://krativedesigns.lovable.app",
+    url: "https://krativeresume.lovable.app",
     logoUrl: "",
     twitterHandle: "",
     facebookUrl: "",
@@ -129,7 +129,7 @@ export const defaultSettings: SiteSettings = {
     terms: "By using this service you agree to use it responsibly.",
     disclaimer:
       "Information provided is for general purposes. We do not guarantee employment.",
-    contactEmail: "support@example.com",
+    contactEmail: "harmanbirsingh200@gmail.com",
   },
   announcement: { enabled: false, message: "" },
 };
