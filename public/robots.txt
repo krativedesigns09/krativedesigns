@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /dashboard
 
-Sitemap: https://krativedesigns.lovable.app/sitemap.xml
+Sitemap: https://krativeresume.lovable.app/sitemap.xml

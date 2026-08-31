@@ -16,6 +16,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth-context";
 import { SiteSettingsProvider, useSiteSettings } from "@/components/SiteSettingsProvider";
 import { AnnouncementBanner } from "@/components/AnnouncementBanner";
+import { PUBLIC_SITE_URL } from "@/lib/site-url";
 
 // ── Analytics injector ────────────────────────────────────────────────────────
 function AnalyticsInjector() {
@@ -41,7 +42,7 @@ function SiteStructuredData() {
   const { settings } = useSiteSettings();
   const org = settings.organization;
   const seo = settings.seo;
-  const siteUrl = seo.siteUrl || "https://krativedesigns.lovable.app";
+  const siteUrl = PUBLIC_SITE_URL;
 
   const websiteSchema = {
     "@context": "https://schema.org",
@@ -169,16 +170,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           name: "twitter:description",
           content:
             "Build professional ATS-friendly resumes online. Choose sections, enter information through an interactive form, preview your resume in real time, and download.",
-        },
-        {
-          property: "og:image",
-          content:
-            "https://storage.googleapis.com/gpt-engineer-file-uploads/PnmJc9R7A8a311UayLgYke33FoH3/social-images/social-1781601560849-1000084139.webp",
-        },
-        {
-          name: "twitter:image",
-          content:
-            "https://storage.googleapis.com/gpt-engineer-file-uploads/PnmJc9R7A8a311UayLgYke33FoH3/social-images/social-1781601560849-1000084139.webp",
         },
       ],
       links: [{ rel: "stylesheet", href: appCss }],
