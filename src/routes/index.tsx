@@ -19,10 +19,12 @@ import { useAuth } from "@/lib/auth-context";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AdSlot } from "@/components/AdSlot";
 import { matchesLocation } from "@/lib/content-locations";
-import { supabase } from "@/integrations/supabase/client";
+import { getPublicFaqs } from "@/lib/public-content.functions";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/")(
   {
+    loader: () => getPublicFaqs(),
     head: () => ({
       meta: [
         { title: "Resume Builder Pro — ATS-friendly resumes in minutes" },
@@ -36,7 +38,9 @@ export const Route = createFileRoute("/")(
           property: "og:description",
           content: "ATS-friendly resumes that adapt to the sections you choose.",
         },
+        { property: "og:url", content: absoluteSiteUrl() },
       ],
+      links: [{ rel: "canonical", href: absoluteSiteUrl() }],
     }),
     component: Landing,
   },
@@ -227,21 +231,9 @@ function Features() {
 }
 
 function HomepageFaqs() {
-  const [faqs, setFaqs] = useState<FaqItem[]>([]);
+  const allFaqs = Route.useLoaderData();
   const [open, setOpen] = useState<string | null>(null);
-
-  useEffect(() => {
-    supabase
-      .from("faqs")
-      .select("id, question, answer, category, page_context")
-      .eq("is_active", true)
-      .order("display_order", { ascending: true })
-      .then(({ data }) => {
-        const rows = ((data ?? []) as (FaqItem & { page_context: string | null })[])
-          .filter((f) => matchesLocation(f.page_context, "homepage"));
-        if (rows.length > 0) setFaqs(rows);
-      });
-  }, []);
+  const faqs = allFaqs.filter((faq) => matchesLocation(faq.page_context, "homepage"));
 
   if (faqs.length === 0) return null;
 

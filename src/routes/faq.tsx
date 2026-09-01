@@ -1,12 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ChevronDown, ChevronUp, HelpCircle } from "lucide-react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AdSlot } from "@/components/AdSlot";
-import { supabase } from "@/integrations/supabase/client";
 import { matchesLocation } from "@/lib/content-locations";
+import { getPublicFaqs } from "@/lib/public-content.functions";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/faq")({
+  loader: () => getPublicFaqs(),
   head: () => ({
     meta: [
       { title: "FAQ — Resume Builder Pro" },
@@ -20,8 +22,9 @@ export const Route = createFileRoute("/faq")({
         property: "og:description",
         content: "Answers to common questions about our resume builder.",
       },
+      { property: "og:url", content: absoluteSiteUrl("/faq") },
     ],
-    links: [{ rel: "canonical", href: "https://krativedesigns.lovable.app/faq" }],
+    links: [{ rel: "canonical", href: absoluteSiteUrl("/faq") }],
   }),
   component: FaqPage,
 });
@@ -37,29 +40,15 @@ const breadcrumbSchema = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Home", item: "https://krativedesigns.lovable.app/" },
-    { "@type": "ListItem", position: 2, name: "FAQ", item: "https://krativedesigns.lovable.app/faq" },
+    { "@type": "ListItem", position: 1, name: "Home", item: absoluteSiteUrl() },
+    { "@type": "ListItem", position: 2, name: "FAQ", item: absoluteSiteUrl("/faq") },
   ],
 };
 
 function FaqPage() {
-  const [faqs, setFaqs] = useState<FaqItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const allFaqs = Route.useLoaderData();
   const [open, setOpen] = useState<string | null>(null);
-
-  useEffect(() => {
-    supabase
-      .from("faqs")
-      .select("id, question, answer, category, page_context")
-      .eq("is_active", true)
-      .order("display_order", { ascending: true })
-      .then(({ data }) => {
-        const rows = ((data ?? []) as (FaqItem & { page_context: string | null })[])
-          .filter((f) => matchesLocation(f.page_context, "faq"));
-        setFaqs(rows);
-        setLoading(false);
-      });
-  }, []);
+  const faqs = allFaqs.filter((faq) => matchesLocation(faq.page_context, "faq"));
 
   // Group by category
   const grouped = faqs.reduce<Record<string, FaqItem[]>>((acc, faq) => {
@@ -116,9 +105,7 @@ function FaqPage() {
       </div>
 
       <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-        {loading ? (
-          <p className="py-12 text-center text-sm text-muted-foreground">Loading…</p>
-        ) : faqs.length === 0 ? (
+        {faqs.length === 0 ? (
           <div className="py-16 text-center">
             <p className="text-muted-foreground">
               No FAQs published yet. Check back soon.

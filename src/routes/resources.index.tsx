@@ -1,14 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Search, BookOpen, ArrowRight, Tag } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AdSlot } from "@/components/AdSlot";
-import { supabase } from "@/integrations/supabase/client";
+import { getPublicResources } from "@/lib/public-content.functions";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/resources/")({
+  loader: () => getPublicResources(),
   head: () => ({
     meta: [
       { title: "Resources — Resume Builder Pro" },
@@ -22,8 +24,9 @@ export const Route = createFileRoute("/resources/")({
         property: "og:description",
         content: "Guides, tips, and resources to help you build a better resume.",
       },
+      { property: "og:url", content: absoluteSiteUrl("/resources") },
     ],
-    links: [{ rel: "canonical", href: "https://krativedesigns.lovable.app/resources" }],
+    links: [{ rel: "canonical", href: absoluteSiteUrl("/resources") }],
   }),
   component: ResourcesPage,
 });
@@ -49,56 +52,15 @@ const breadcrumbSchema = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Home", item: "https://krativedesigns.lovable.app/" },
-    { "@type": "ListItem", position: 2, name: "Resources", item: "https://krativedesigns.lovable.app/resources" },
+    { "@type": "ListItem", position: 1, name: "Home", item: absoluteSiteUrl() },
+    { "@type": "ListItem", position: 2, name: "Resources", item: absoluteSiteUrl("/resources") },
   ],
 };
 
 function ResourcesPage() {
-  const [resources, setResources] = useState<Resource[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { resources, categories } = Route.useLoaderData();
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("all");
-
-  useEffect(() => {
-    const load = async () => {
-      try {
-        // Fetch resources with LEFT JOIN to categories
-        const { data: r, error: resourcesError } = await supabase
-          .from("resources")
-          .select("id, title, slug, excerpt, published_at, category_id, resource_categories!left(id, name, slug)")
-          .eq("status", "published")
-          .order("published_at", { ascending: false });
-
-        if (resourcesError) {
-          console.error("Error fetching resources:", resourcesError);
-          setResources([]);
-        } else {
-          setResources((r ?? []) as Resource[]);
-        }
-
-        // Fetch categories
-        const { data: c, error: categoriesError } = await supabase
-          .from("resource_categories")
-          .select("id, name, slug")
-          .order("display_order", { ascending: true });
-
-        if (categoriesError) {
-          console.error("Error fetching categories:", categoriesError);
-          setCategories([]);
-        } else {
-          setCategories((c ?? []) as Category[]);
-        }
-      } catch (error) {
-        console.error("Error loading resources:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    load();
-  }, []);
 
   const filtered = resources.filter((r) => {
     const matchesSearch =
@@ -178,9 +140,7 @@ function ResourcesPage() {
         </div>
 
         {/* Results */}
-        {loading ? (
-          <p className="py-12 text-center text-sm text-muted-foreground">Loading…</p>
-        ) : filtered.length === 0 ? (
+        {filtered.length === 0 ? (
           <div className="py-16 text-center">
             <Tag className="mx-auto mb-3 h-8 w-8 text-muted-foreground/50" />
             <p className="text-muted-foreground">
