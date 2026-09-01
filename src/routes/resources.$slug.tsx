@@ -1,18 +1,46 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { ArrowLeft, Calendar, Tag } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AdSlot } from "@/components/AdSlot";
-import { supabase } from "@/integrations/supabase/client";
+import { getPublicResource } from "@/lib/public-content.functions";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/resources/$slug")({
-  head: () => ({
+  loader: async ({ params }) => {
+    const result = await getPublicResource({ data: { slug: params.slug } });
+    if (!result) throw notFound();
+    return result;
+  },
+  head: ({ params, loaderData }) => ({
     meta: [
-      { title: "Resource — Resume Builder Pro" },
-      { name: "description", content: "Resume tips and career guidance." },
+      { title: loaderData?.resource.meta_title || loaderData?.resource.title || "Resource — Resume Builder Pro" },
+      {
+        name: "description",
+        content: loaderData?.resource.meta_description || loaderData?.resource.excerpt || "Resume tips and career guidance.",
+      },
+      { property: "og:title", content: loaderData?.resource.meta_title || loaderData?.resource.title || "Resource — Resume Builder Pro" },
+      { property: "og:description", content: loaderData?.resource.meta_description || loaderData?.resource.excerpt || "Resume tips and career guidance." },
+      { property: "og:type", content: "article" },
+      { property: "og:url", content: absoluteSiteUrl(`/resources/${encodeURIComponent(params.slug)}`) },
     ],
+    links: [{ rel: "canonical", href: absoluteSiteUrl(`/resources/${encodeURIComponent(params.slug)}`) }],
+    scripts: loaderData?.resource
+      ? [{
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: loaderData.resource.title,
+            description: loaderData.resource.excerpt,
+            url: absoluteSiteUrl(`/resources/${encodeURIComponent(loaderData.resource.slug)}`),
+            ...(loaderData.resource.published_at ? { datePublished: loaderData.resource.published_at } : {}),
+            publisher: { "@type": "Organization", name: "Resume Builder Pro", url: absoluteSiteUrl() },
+          }),
+        }]
+      : [],
   }),
   component: ResourceDetailPage,
 });
@@ -62,129 +90,7 @@ function RenderContent({ text }: { text: string }) {
 function ResourceDetailPage() {
   const { slug } = Route.useParams();
   const navigate = useNavigate();
-  const [resource, setResource] = useState<Resource | null>(null);
-  const [related, setRelated] = useState<RelatedResource[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const load = async () => {
-      setLoading(true);
-      setNotFound(false);
-      setError(null);
-
-      try {
-        // Fetch resource with category details
-        const { data, error: fetchError } = await supabase
-          .from("resources")
-          .select("id, title, slug, excerpt, content, meta_title, meta_description, published_at, category_id, resource_categories!left(id, name, slug)")
-          .eq("slug", slug)
-          .eq("status", "published")
-          .maybeSingle();
-
-        if (fetchError) {
-          console.error("Error fetching resource:", fetchError);
-          setError("Failed to load resource");
-          setNotFound(true);
-          setLoading(false);
-          return;
-        }
-
-        if (!data) {
-          setNotFound(true);
-          setLoading(false);
-          return;
-        }
-
-        setResource(data as Resource);
-
-        // Update document meta dynamically
-        document.title = data.meta_title || data.title;
-        
-        const metaDesc = document.querySelector('meta[name="description"]');
-        if (metaDesc) {
-          metaDesc.setAttribute("content", data.meta_description || data.excerpt || "");
-        }
-
-        const ogTitle = document.querySelector('meta[property="og:title"]');
-        if (ogTitle) {
-          ogTitle.setAttribute("content", data.meta_title || data.title);
-        }
-
-        const ogDesc = document.querySelector('meta[property="og:description"]');
-        if (ogDesc) {
-          ogDesc.setAttribute("content", data.meta_description || data.excerpt || "");
-        }
-
-        // Fetch related resources from same category
-        if (data.category_id) {
-          const { data: rel, error: relError } = await supabase
-            .from("resources")
-            .select("id, title, slug, excerpt")
-            .eq("status", "published")
-            .eq("category_id", data.category_id)
-            .neq("slug", slug)
-            .order("published_at", { ascending: false })
-            .limit(3);
-
-          if (!relError) {
-            setRelated((rel ?? []) as RelatedResource[]);
-          }
-        }
-      } catch (err) {
-        console.error("Error loading resource:", err);
-        setError("An unexpected error occurred");
-        setNotFound(true);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    load();
-  }, [slug]);
-
-  if (loading) {
-    return (
-      <div className="flex min-h-dvh items-center justify-center bg-background">
-        <div className="text-center">
-          <p className="text-muted-foreground">Loading…</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (notFound || !resource) {
-    return (
-      <div className="min-h-dvh bg-background">
-        <div className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6">
-          <h1 className="text-4xl font-bold">Resource not found</h1>
-          <p className="mt-3 text-muted-foreground">
-            {error || "This resource doesn't exist or hasn't been published yet."}
-          </p>
-          <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
-            <Button 
-              variant="outline" 
-              onClick={() => navigate({ to: "/resources" })}
-              className="inline-flex items-center gap-1.5"
-            >
-              <ArrowLeft className="h-4 w-4" /> 
-              Back to Resources
-            </Button>
-            <Link 
-              to="/" 
-              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-input bg-background px-4 py-2 text-sm font-medium hover:bg-accent"
-            >
-              Go to Home
-            </Link>
-          </div>
-        </div>
-        <SiteFooter />
-      </div>
-    );
-  }
-
-  const siteUrl = "https://krativedesigns.lovable.app";
+  const { resource, related } = Route.useLoaderData();
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -212,14 +118,6 @@ function ResourceDetailPage() {
 
   return (
     <div className="min-h-dvh bg-background">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
-      />
 
       <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
         {/* Breadcrumb nav */}
