@@ -2,21 +2,26 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSiteSettings } from "@/components/SiteSettingsProvider";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
+import { getPublicSiteSettings } from "@/lib/public-content.functions";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/about")({
+  loader: () => getPublicSiteSettings(),
   head: () => ({
     meta: [
       { title: "About — Resume Builder Pro" },
       { name: "description", content: "Learn about Resume Builder Pro and our mission." },
       { property: "og:title", content: "About — Resume Builder Pro" },
+      { property: "og:description", content: "Learn about Resume Builder Pro and our mission." },
+      { property: "og:url", content: absoluteSiteUrl("/about") },
     ],
-    links: [{ rel: "canonical", href: "https://krativedesigns.lovable.app/about" }],
+    links: [{ rel: "canonical", href: absoluteSiteUrl("/about") }],
   }),
   component: AboutPage,
 });
 
 function AboutPage() {
-  const { settings } = useSiteSettings();
+  const settings = Route.useLoaderData() ?? useSiteSettings().settings;
   return (
     <div className="min-h-dvh bg-background">
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
