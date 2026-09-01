@@ -2,17 +2,26 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSiteSettings } from "@/components/SiteSettingsProvider";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
+import { getPublicSiteSettings } from "@/lib/public-content.functions";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/disclaimer")({
+  loader: () => getPublicSiteSettings(),
   head: () => ({
-    meta: [{ title: "Disclaimer — Resume Builder Pro" }, { name: "description", content: "Disclaimer of liability." }],
-    links: [{ rel: "canonical", href: "https://krativedesigns.lovable.app/disclaimer" }],
+    meta: [
+      { title: "Disclaimer — Resume Builder Pro" },
+      { name: "description", content: "Disclaimer of liability." },
+      { property: "og:title", content: "Disclaimer — Resume Builder Pro" },
+      { property: "og:description", content: "Disclaimer of liability." },
+      { property: "og:url", content: absoluteSiteUrl("/disclaimer") },
+    ],
+    links: [{ rel: "canonical", href: absoluteSiteUrl("/disclaimer") }],
   }),
   component: Page,
 });
 
 function Page() {
-  const { settings } = useSiteSettings();
+  const settings = Route.useLoaderData() ?? useSiteSettings().settings;
   return (
     <div className="min-h-dvh bg-background">
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">

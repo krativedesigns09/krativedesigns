@@ -3,17 +3,26 @@ import { useSiteSettings } from "@/components/SiteSettingsProvider";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
 import { Mail } from "lucide-react";
+import { getPublicSiteSettings } from "@/lib/public-content.functions";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/contact")({
+  loader: () => getPublicSiteSettings(),
   head: () => ({
-    meta: [{ title: "Contact — Resume Builder Pro" }, { name: "description", content: "Get in touch with the team." }],
-    links: [{ rel: "canonical", href: "https://krativedesigns.lovable.app/contact" }],
+    meta: [
+      { title: "Contact — Resume Builder Pro" },
+      { name: "description", content: "Get in touch with the team." },
+      { property: "og:title", content: "Contact — Resume Builder Pro" },
+      { property: "og:description", content: "Get in touch with the team." },
+      { property: "og:url", content: absoluteSiteUrl("/contact") },
+    ],
+    links: [{ rel: "canonical", href: absoluteSiteUrl("/contact") }],
   }),
   component: Page,
 });
 
 function Page() {
-  const { settings } = useSiteSettings();
+  const settings = Route.useLoaderData() ?? useSiteSettings().settings;
   return (
     <div className="min-h-dvh bg-background">
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">

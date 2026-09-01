@@ -60,6 +60,13 @@ function getPublicClient() {
   });
 }
 
+function normalizeCategory<T extends { resource_categories: unknown }>(row: T) {
+  const category = Array.isArray(row.resource_categories)
+    ? row.resource_categories[0] ?? null
+    : row.resource_categories;
+  return { ...row, resource_categories: category };
+}
+
 export async function getPublicFaqs() {
   const { data, error } = await getPublicClient()
     .from("faqs")
@@ -84,7 +91,9 @@ export async function getPublicResources() {
   if (resourcesError) throw resourcesError;
   if (categoriesError) throw categoriesError;
   return {
-    resources: (resources ?? []) as PublicResourceIndexItem[],
+    resources: (resources ?? []).map((resource) =>
+      normalizeCategory(resource),
+    ) as PublicResourceIndexItem[],
     categories: (categories ?? []) as PublicCategory[],
   };
 }
@@ -101,7 +110,7 @@ export async function getPublicResource(slug: string) {
   if (error) throw error;
   if (!data) return null;
 
-  const resource = data as PublicResource;
+  const resource = normalizeCategory(data) as PublicResource;
   let related: PublicResourceIndexItem[] = [];
   if (resource.category_id) {
     const { data: relatedData, error: relatedError } = await getPublicClient()
@@ -113,7 +122,9 @@ export async function getPublicResource(slug: string) {
       .order("published_at", { ascending: false })
       .limit(3);
     if (relatedError) throw relatedError;
-    related = (relatedData ?? []) as PublicResourceIndexItem[];
+    related = (relatedData ?? []).map((resource) =>
+      normalizeCategory(resource),
+    ) as PublicResourceIndexItem[];
   }
 
   return { resource, related };
