@@ -62,7 +62,7 @@ function getPublicClient() {
 
 function normalizeCategory<T extends { resource_categories: unknown }>(row: T) {
   const category = Array.isArray(row.resource_categories)
-    ? row.resource_categories[0] ?? null
+    ? (row.resource_categories[0] ?? null)
     : row.resource_categories;
   return { ...row, resource_categories: category };
 }
@@ -110,7 +110,7 @@ export async function getPublicResource(slug: string) {
   if (error) throw error;
   if (!data) return null;
 
-  const resource = normalizeCategory(data) as PublicResource;
+  const resource = normalizeCategory(data) as unknown as PublicResource;
   let related: PublicResourceIndexItem[] = [];
   if (resource.category_id) {
     const { data: relatedData, error: relatedError } = await getPublicClient()
@@ -124,7 +124,7 @@ export async function getPublicResource(slug: string) {
     if (relatedError) throw relatedError;
     related = (relatedData ?? []).map((resource) =>
       normalizeCategory(resource),
-    ) as PublicResourceIndexItem[];
+    ) as unknown as PublicResourceIndexItem[];
   }
 
   return { resource, related };

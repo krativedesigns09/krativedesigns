@@ -1,8 +1,6 @@
-import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, Calendar, Tag } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AdSlot } from "@/components/AdSlot";
 import { getPublicResource } from "@/lib/public-content.functions";
@@ -25,6 +23,7 @@ export const Route = createFileRoute("/resources/$slug")({
       { property: "og:description", content: loaderData?.resource.meta_description || loaderData?.resource.excerpt || "Resume tips and career guidance." },
       { property: "og:type", content: "article" },
       { property: "og:url", content: absoluteSiteUrl(`/resources/${encodeURIComponent(params.slug)}`) },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: absoluteSiteUrl(`/resources/${encodeURIComponent(params.slug)}`) }],
     scripts: loaderData?.resource
@@ -44,26 +43,6 @@ export const Route = createFileRoute("/resources/$slug")({
   }),
   component: ResourceDetailPage,
 });
-
-interface Resource {
-  id: string;
-  title: string;
-  slug: string;
-  excerpt: string;
-  content: string;
-  meta_title: string;
-  meta_description: string;
-  published_at: string | null;
-  category_id: string | null;
-  resource_categories: { id: string; name: string; slug: string } | null;
-}
-
-interface RelatedResource {
-  id: string;
-  title: string;
-  slug: string;
-  excerpt: string;
-}
 
 // Render content: split by double-newline into paragraphs
 function RenderContent({ text }: { text: string }) {
@@ -88,33 +67,7 @@ function RenderContent({ text }: { text: string }) {
 }
 
 function ResourceDetailPage() {
-  const { slug } = Route.useParams();
-  const navigate = useNavigate();
   const { resource, related } = Route.useLoaderData();
-
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
-      { "@type": "ListItem", position: 2, name: "Resources", item: `${siteUrl}/resources` },
-      { "@type": "ListItem", position: 3, name: resource.title, item: `${siteUrl}/resources/${resource.slug}` },
-    ],
-  };
-
-  const articleSchema = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: resource.title,
-    description: resource.excerpt,
-    url: `${siteUrl}/resources/${resource.slug}`,
-    ...(resource.published_at ? { datePublished: resource.published_at } : {}),
-    publisher: {
-      "@type": "Organization",
-      name: "Resume Builder Pro",
-      url: siteUrl,
-    },
-  };
 
   return (
     <div className="min-h-dvh bg-background">

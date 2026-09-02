@@ -14,6 +14,8 @@ export const Route = createFileRoute("/about")({
       { property: "og:title", content: "About — Resume Builder Pro" },
       { property: "og:description", content: "Learn about Resume Builder Pro and our mission." },
       { property: "og:url", content: absoluteSiteUrl("/about") },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: absoluteSiteUrl("/about") }],
   }),

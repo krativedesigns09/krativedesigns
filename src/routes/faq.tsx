@@ -23,6 +23,8 @@ export const Route = createFileRoute("/faq")({
         content: "Answers to common questions about our resume builder.",
       },
       { property: "og:url", content: absoluteSiteUrl("/faq") },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: absoluteSiteUrl("/faq") }],
   }),

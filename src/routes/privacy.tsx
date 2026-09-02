@@ -14,6 +14,8 @@ export const Route = createFileRoute("/privacy")({
       { property: "og:title", content: "Privacy Policy — Resume Builder Pro" },
       { property: "og:description", content: "How we handle your data." },
       { property: "og:url", content: absoluteSiteUrl("/privacy") },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: absoluteSiteUrl("/privacy") }],
   }),
