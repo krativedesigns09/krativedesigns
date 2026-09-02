@@ -14,6 +14,8 @@ export const Route = createFileRoute("/terms")({
       { property: "og:title", content: "Terms of Service — Resume Builder Pro" },
       { property: "og:description", content: "Terms of using the resume builder." },
       { property: "og:url", content: absoluteSiteUrl("/terms") },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: absoluteSiteUrl("/terms") }],
   }),

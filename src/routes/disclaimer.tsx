@@ -14,6 +14,8 @@ export const Route = createFileRoute("/disclaimer")({
       { property: "og:title", content: "Disclaimer — Resume Builder Pro" },
       { property: "og:description", content: "Disclaimer of liability." },
       { property: "og:url", content: absoluteSiteUrl("/disclaimer") },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: absoluteSiteUrl("/disclaimer") }],
   }),

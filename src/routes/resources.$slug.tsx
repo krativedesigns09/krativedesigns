@@ -23,6 +23,7 @@ export const Route = createFileRoute("/resources/$slug")({
       { property: "og:description", content: loaderData?.resource.meta_description || loaderData?.resource.excerpt || "Resume tips and career guidance." },
       { property: "og:type", content: "article" },
       { property: "og:url", content: absoluteSiteUrl(`/resources/${encodeURIComponent(params.slug)}`) },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: absoluteSiteUrl(`/resources/${encodeURIComponent(params.slug)}`) }],
     scripts: loaderData?.resource

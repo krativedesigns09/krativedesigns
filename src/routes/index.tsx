@@ -39,6 +39,8 @@ export const Route = createFileRoute("/")(
           content: "ATS-friendly resumes that adapt to the sections you choose.",
         },
         { property: "og:url", content: absoluteSiteUrl() },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary" },
       ],
       links: [{ rel: "canonical", href: absoluteSiteUrl() }],
     }),

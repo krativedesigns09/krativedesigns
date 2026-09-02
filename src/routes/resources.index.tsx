@@ -25,6 +25,8 @@ export const Route = createFileRoute("/resources/")({
         content: "Guides, tips, and resources to help you build a better resume.",
       },
       { property: "og:url", content: absoluteSiteUrl("/resources") },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: absoluteSiteUrl("/resources") }],
   }),
