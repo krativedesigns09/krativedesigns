@@ -41,11 +41,12 @@ function BuildForm() {
   const { selectedSections, data, currentStep, setStep } = useResumeStore();
   const navigate = useNavigate();
 
-  // Order sections the way the user picked them, but ensure personal is first.
-  const orderedKeys = useMemo(() => {
-    const order = ALL_SECTIONS.map((s) => s.key);
-    return [...selectedSections].sort((a, b) => order.indexOf(a) - order.indexOf(b));
-  }, [selectedSections]);
+  // Follow the user's own section order (personal always first) so the form,
+  // the preview and the exported files stay in sync.
+  const orderedKeys = useMemo(
+    () => ["personal" as const, ...selectedSections.filter((k) => k !== "personal")],
+    [selectedSections],
+  );
 
   const step = Math.min(currentStep, Math.max(0, orderedKeys.length - 1));
   const sectionKey = orderedKeys[step];
@@ -66,7 +67,7 @@ function BuildForm() {
   }
 
   const goNext = () => {
-    if (step >= orderedKeys.length - 1) navigate({ to: "/build/template" });
+    if (step >= orderedKeys.length - 1) navigate({ to: "/build/order" });
     else setStep(step + 1);
   };
   const goPrev = () => {
