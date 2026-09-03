@@ -29,6 +29,7 @@ import { Route as AuthenticatedPaymentResumeIdRouteImport } from './routes/_auth
 import { Route as AuthenticatedBuildTemplateRouteImport } from './routes/_authenticated/build.template'
 import { Route as AuthenticatedBuildSectionsRouteImport } from './routes/_authenticated/build.sections'
 import { Route as AuthenticatedBuildReviewRouteImport } from './routes/_authenticated/build.review'
+import { Route as AuthenticatedBuildOrderRouteImport } from './routes/_authenticated/build.order'
 import { Route as AuthenticatedBuildFormRouteImport } from './routes/_authenticated/build.form'
 
 const TermsRoute = TermsRouteImport.update({
@@ -134,6 +135,11 @@ const AuthenticatedBuildReviewRoute =
     path: '/build/review',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedBuildOrderRoute = AuthenticatedBuildOrderRouteImport.update({
+  id: '/build/order',
+  path: '/build/order',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedBuildFormRoute = AuthenticatedBuildFormRouteImport.update({
   id: '/build/form',
   path: '/build/form',
@@ -157,6 +163,7 @@ export interface FileRoutesByFullPath {
   '/resources/$slug': typeof ResourcesSlugRoute
   '/resources/': typeof ResourcesIndexRoute
   '/build/form': typeof AuthenticatedBuildFormRoute
+  '/build/order': typeof AuthenticatedBuildOrderRoute
   '/build/review': typeof AuthenticatedBuildReviewRoute
   '/build/sections': typeof AuthenticatedBuildSectionsRoute
   '/build/template': typeof AuthenticatedBuildTemplateRoute
@@ -178,6 +185,7 @@ export interface FileRoutesByTo {
   '/resources/$slug': typeof ResourcesSlugRoute
   '/resources': typeof ResourcesIndexRoute
   '/build/form': typeof AuthenticatedBuildFormRoute
+  '/build/order': typeof AuthenticatedBuildOrderRoute
   '/build/review': typeof AuthenticatedBuildReviewRoute
   '/build/sections': typeof AuthenticatedBuildSectionsRoute
   '/build/template': typeof AuthenticatedBuildTemplateRoute
@@ -202,6 +210,7 @@ export interface FileRoutesById {
   '/resources/$slug': typeof ResourcesSlugRoute
   '/resources/': typeof ResourcesIndexRoute
   '/_authenticated/build/form': typeof AuthenticatedBuildFormRoute
+  '/_authenticated/build/order': typeof AuthenticatedBuildOrderRoute
   '/_authenticated/build/review': typeof AuthenticatedBuildReviewRoute
   '/_authenticated/build/sections': typeof AuthenticatedBuildSectionsRoute
   '/_authenticated/build/template': typeof AuthenticatedBuildTemplateRoute
@@ -226,6 +235,7 @@ export interface FileRouteTypes {
     | '/resources/$slug'
     | '/resources/'
     | '/build/form'
+    | '/build/order'
     | '/build/review'
     | '/build/sections'
     | '/build/template'
@@ -247,6 +257,7 @@ export interface FileRouteTypes {
     | '/resources/$slug'
     | '/resources'
     | '/build/form'
+    | '/build/order'
     | '/build/review'
     | '/build/sections'
     | '/build/template'
@@ -270,6 +281,7 @@ export interface FileRouteTypes {
     | '/resources/$slug'
     | '/resources/'
     | '/_authenticated/build/form'
+    | '/_authenticated/build/order'
     | '/_authenticated/build/review'
     | '/_authenticated/build/sections'
     | '/_authenticated/build/template'
@@ -432,6 +444,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBuildReviewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/build/order': {
+      id: '/_authenticated/build/order'
+      path: '/build/order'
+      fullPath: '/build/order'
+      preLoaderRoute: typeof AuthenticatedBuildOrderRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/build/form': {
       id: '/_authenticated/build/form'
       path: '/build/form'
@@ -447,6 +466,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedServicesRoute: typeof AuthenticatedServicesRoute
   AuthenticatedBuildFormRoute: typeof AuthenticatedBuildFormRoute
+  AuthenticatedBuildOrderRoute: typeof AuthenticatedBuildOrderRoute
   AuthenticatedBuildReviewRoute: typeof AuthenticatedBuildReviewRoute
   AuthenticatedBuildSectionsRoute: typeof AuthenticatedBuildSectionsRoute
   AuthenticatedBuildTemplateRoute: typeof AuthenticatedBuildTemplateRoute
@@ -458,6 +478,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedServicesRoute: AuthenticatedServicesRoute,
   AuthenticatedBuildFormRoute: AuthenticatedBuildFormRoute,
+  AuthenticatedBuildOrderRoute: AuthenticatedBuildOrderRoute,
   AuthenticatedBuildReviewRoute: AuthenticatedBuildReviewRoute,
   AuthenticatedBuildSectionsRoute: AuthenticatedBuildSectionsRoute,
   AuthenticatedBuildTemplateRoute: AuthenticatedBuildTemplateRoute,
