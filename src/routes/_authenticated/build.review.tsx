@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, LayoutTemplate, Pencil, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowUpDown, LayoutTemplate, Pencil, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -83,7 +83,10 @@ function Review() {
               </button>
             );
           })}
-          <div className="pt-4">
+          <div className="space-y-2 pt-4">
+            <Button variant="outline" asChild className="w-full">
+              <Link to="/build/order"><ArrowUpDown className="mr-2 h-4 w-4" />Reorder sections</Link>
+            </Button>
             <Button variant="outline" asChild className="w-full">
               <Link to="/build/sections"><ArrowLeft className="mr-2 h-4 w-4" />Change sections</Link>
             </Button>

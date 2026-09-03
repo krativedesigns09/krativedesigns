@@ -35,7 +35,7 @@ function TemplatePicker() {
       <header className="sticky top-0 z-30 border-b bg-background/80 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
           <Button asChild variant="ghost" size="sm">
-            <Link to="/build/form"><ArrowLeft className="mr-1 h-4 w-4" />Back</Link>
+            <Link to="/build/order"><ArrowLeft className="mr-1 h-4 w-4" />Back</Link>
           </Button>
           <h1 className="font-semibold">Choose Template</h1>
           <ThemeToggle />
@@ -88,7 +88,7 @@ function TemplatePicker() {
 
         <div className="mt-8 flex justify-end gap-2">
           <Button variant="outline" asChild>
-            <Link to="/build/form"><ArrowLeft className="mr-2 h-4 w-4" />Back to editor</Link>
+            <Link to="/build/order"><ArrowLeft className="mr-2 h-4 w-4" />Reorder sections</Link>
           </Button>
           <Button onClick={() => navigate({ to: "/build/review" })}>
             Continue to Review<ArrowRight className="ml-2 h-4 w-4" />

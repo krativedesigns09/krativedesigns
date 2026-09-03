@@ -157,6 +157,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             "Build professional ATS-friendly resumes online. Choose sections, enter information through an interactive form, preview your resume in real time, and download.",
         },
         { name: "author", content: "Krative Designs" },
+        {
+          name: "google-site-verification",
+          content: "hQqRw5NNwl5oxo0sa69lqLu6pGYZTM65M_0EyrtDG7k",
+        },
         { property: "og:title", content: "Krative Resume Builder" },
         {
           property: "og:description",
