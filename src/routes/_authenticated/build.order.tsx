@@ -79,7 +79,7 @@ function SortableRow({
       </button>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{title}</p>
-        {!filled && <p className="text-xs text-muted-foreground">No content added yet — it won't appear in the resume.</p>}
+               {!filled && <p className="text-xs text-muted-foreground">No content added yet — it will be placed after filled sections.</p>}
       </div>
       <div className="flex flex-col">
         <Button variant="ghost" size="icon" className="h-6 w-6" onClick={onUp} disabled={isFirst} aria-label={`Move ${title} up`}>
@@ -105,8 +105,12 @@ function OrderSections() {
   );
 
   const orderable = useMemo<SectionKey[]>(
-    () => selectedSections.filter((k) => k !== "personal"),
-    [selectedSections],
+    () => selectedSections.filter((k) => k !== "personal" && isSectionFilled(k, data)),
+    [data, selectedSections],
+  );
+  const unfilledSelected = useMemo<SectionKey[]>(
+    () => selectedSections.filter((k) => k !== "personal" && !isSectionFilled(k, data)),
+    [data, selectedSections],
   );
 
   useEffect(() => {
@@ -117,7 +121,7 @@ function OrderSections() {
     return <div className="grid min-h-dvh place-items-center text-muted-foreground">Loading…</div>;
   }
 
-  const commit = (next: SectionKey[]) => setSelectedSections(["personal", ...next]);
+  const commit = (next: SectionKey[]) => setSelectedSections(["personal", ...next, ...unfilledSelected]);
 
   const onDragEnd = (e: DragEndEvent) => {
     const { active, over } = e;

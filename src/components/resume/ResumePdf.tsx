@@ -138,7 +138,7 @@ export function ResumePdf({ data, selectedSections, templateId }: { data: Resume
         {sections.map((key) => {
           const title = key === "custom" ? (data.customTitle || "Custom Section") : sectionTitleMap[key];
           return (
-            <View key={key} style={styles.section} wrap={false}>
+            <View key={key} style={styles.section}>
               <Text style={titleStyle}>{title}</Text>
               {renderSection(key, data, styles)}
             </View>

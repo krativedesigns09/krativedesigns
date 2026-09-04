@@ -118,6 +118,8 @@ export function ResumePreview({ data, selectedSections, templateId, thumbnail }:
 
 function ResponsiveA4({ children }: { children: React.ReactNode }) {
   const wrapRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [contentHeight, setContentHeight] = useState(A4_HEIGHT_PX);
   const [scale, setScale] = useState(() => {
     if (typeof window === "undefined") return 1;
     const w = Math.min(window.innerWidth - 32, A4_WIDTH_PX);
@@ -130,17 +132,20 @@ function ResponsiveA4({ children }: { children: React.ReactNode }) {
     const calc = () => {
       const w = el.clientWidth;
       if (w > 0) setScale(Math.min(1, w / A4_WIDTH_PX));
+      const measured = contentRef.current?.scrollHeight ?? A4_HEIGHT_PX;
+      setContentHeight(Math.max(A4_HEIGHT_PX, measured));
     };
     calc();
     const ro = new ResizeObserver(calc);
     ro.observe(el);
+    if (contentRef.current) ro.observe(contentRef.current);
     return () => ro.disconnect();
   }, []);
 
   return (
     <div ref={wrapRef} className="w-full max-w-full overflow-hidden">
-      <div style={{ width: A4_WIDTH_PX * scale, height: A4_HEIGHT_PX * scale, maxWidth: "100%", margin: "0 auto", overflow: "hidden" }}>
-        <div style={{ transform: `scale(${scale})`, transformOrigin: "top left", width: A4_WIDTH_PX }}>
+      <div style={{ width: A4_WIDTH_PX * scale, height: contentHeight * scale, maxWidth: "100%", margin: "0 auto", overflow: "hidden" }}>
+        <div ref={contentRef} style={{ transform: `scale(${scale})`, transformOrigin: "top left", width: A4_WIDTH_PX }}>
           {children}
         </div>
       </div>
