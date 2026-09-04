@@ -163,6 +163,8 @@ function AdminPage() {
   const [acting, setActing] = useState(false);
   const [qrUploading, setQrUploading] = useState(false);
   const qrInputRef = useRef<HTMLInputElement>(null);
+  const [donationQrUploading, setDonationQrUploading] = useState(false);
+  const donationQrInputRef = useRef<HTMLInputElement>(null);
 
   // resources
   const [resourcesList, setResourcesList] = useState<Resource[]>([]);
@@ -289,6 +291,24 @@ function AdminPage() {
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Upload failed");
     } finally { setQrUploading(false); }
+  };
+
+  const uploadDonationQr = async (file: File | null) => {
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) return toast.error("Max 2MB");
+    if (!file.type.match(/^image\/(png|jpeg|webp)$/)) return toast.error("Use PNG, JPG or WebP");
+    setDonationQrUploading(true);
+    try {
+      const ext = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1] || "png";
+      const path = `qr/donation-qr-${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("payment-assets").upload(path, file, { upsert: true });
+      if (upErr) throw upErr;
+      const { data: signed } = await supabase.storage.from("payment-assets").createSignedUrl(path, 60 * 60 * 24 * 365 * 5);
+      update("donation", { ...settings.donation, qrImageUrl: signed?.signedUrl ?? path });
+      toast.success("Donation QR uploaded — remember to Save");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Upload failed");
+    } finally { setDonationQrUploading(false); }
   };
 
   const filteredRequests = useMemo(() => {
@@ -632,7 +652,32 @@ function AdminPage() {
                 <Field label="Dismiss button text" value={settings.donation.dismissText} onChange={(v) => update("donation", { ...settings.donation, dismissText: v })} />
                 <Field label="Paytm payment URL" value={settings.donation.paytmUrl} onChange={(v) => update("donation", { ...settings.donation, paytmUrl: v })} />
                 <Field label="Donation UPI ID" value={settings.donation.upiId} onChange={(v) => update("donation", { ...settings.donation, upiId: v })} />
-                <Field label="Donation QR URL" value={settings.donation.qrImageUrl} onChange={(v) => update("donation", { ...settings.donation, qrImageUrl: v })} />
+                <div className="space-y-2">
+                  <Label>Donation UPI QR image</Label>
+                  {settings.donation.qrImageUrl ? (
+                    <div className="relative inline-block rounded-lg border bg-muted/30 p-3">
+                      <img src={settings.donation.qrImageUrl} alt="Donation UPI QR code" className="h-40 w-40 object-contain" />
+                      <button
+                        type="button"
+                        onClick={() => update("donation", { ...settings.donation, qrImageUrl: "" })}
+                        className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-destructive text-destructive-foreground shadow"
+                        aria-label="Remove donation QR image"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div
+                      onClick={() => donationQrInputRef.current?.click()}
+                      className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed border-muted-foreground/30 p-6 text-center text-muted-foreground hover:border-primary/50"
+                    >
+                      <ImageIcon className="h-8 w-8" />
+                      <p className="text-sm font-medium">{donationQrUploading ? "Uploading…" : "Upload donation QR (PNG/JPG/WebP, max 2MB)"}</p>
+                    </div>
+                  )}
+                  <input ref={donationQrInputRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => uploadDonationQr(e.target.files?.[0] ?? null)} />
+                  <p className="text-xs text-muted-foreground">This is an image for scanning, not a URL. It appears in the optional post-download support popup.</p>
+                </div>
               </SectionCard>
             )}
 

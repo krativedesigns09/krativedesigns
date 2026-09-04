@@ -104,7 +104,7 @@ function OrderSections() {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
-  const orderable = useMemo(
+  const orderable = useMemo<SectionKey[]>(
     () => selectedSections.filter((k) => k !== "personal"),
     [selectedSections],
   );
