@@ -67,17 +67,17 @@ export async function exportDocx(data: ResumeData, selectedSections: SectionKey[
   if (p.fullName.trim()) {
     if (tpl.supportsPhoto && p.photo) {
       try {
-        const bytes = await dataUrlToBytes(p.photo);
-        if (bytes) {
+        const image = await dataUrlToBytes(p.photo);
+        if (image) {
           children.push(
             new Paragraph({
               alignment: AlignmentType.LEFT,
               spacing: { after: 120 },
               children: [
                 new ImageRun({
-                  data: bytes,
+                  data: image.bytes,
                   transformation: { width: 90, height: 90 },
-                  type: "png",
+                  type: image.type,
                 } as unknown as ConstructorParameters<typeof ImageRun>[0]),
               ],
             }),
@@ -117,18 +117,20 @@ export async function exportDocx(data: ResumeData, selectedSections: SectionKey[
   saveAs(blob, `${(p.fullName || "resume").replace(/\s+/g, "_")}.docx`);
 }
 
-async function dataUrlToBytes(src: string): Promise<Uint8Array | null> {
+async function dataUrlToBytes(src: string): Promise<{ bytes: Uint8Array; type: "png" | "jpg" | "gif" } | null> {
   try {
     if (src.startsWith("data:")) {
+      const mime = src.slice(5, src.indexOf(";"));
       const base64 = src.split(",")[1] ?? "";
       const bin = atob(base64);
       const arr = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-      return arr;
+      return { bytes: arr, type: mime === "image/jpeg" ? "jpg" : mime === "image/gif" ? "gif" : "png" };
     }
     const res = await fetch(src);
     const buf = await res.arrayBuffer();
-    return new Uint8Array(buf);
+    const mime = res.headers.get("content-type") ?? "";
+    return { bytes: new Uint8Array(buf), type: mime.includes("jpeg") ? "jpg" : mime.includes("gif") ? "gif" : "png" };
   } catch { return null; }
 }
 // ============================================================

@@ -655,16 +655,22 @@ function AdminPage() {
                 <div className="space-y-2">
                   <Label>Donation UPI QR image</Label>
                   {settings.donation.qrImageUrl ? (
-                    <div className="relative inline-block rounded-lg border bg-muted/30 p-3">
-                      <img src={settings.donation.qrImageUrl} alt="Donation UPI QR code" className="h-40 w-40 object-contain" />
-                      <button
-                        type="button"
-                        onClick={() => update("donation", { ...settings.donation, qrImageUrl: "" })}
-                        className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-destructive text-destructive-foreground shadow"
-                        aria-label="Remove donation QR image"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
+                    <div className="flex flex-wrap items-end gap-3">
+                      <div className="relative inline-block rounded-lg border bg-muted/30 p-3">
+                        <img src={settings.donation.qrImageUrl} alt="Donation UPI QR code" className="h-40 w-40 object-contain" />
+                        <button
+                          type="button"
+                          onClick={() => update("donation", { ...settings.donation, qrImageUrl: "" })}
+                          className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-destructive text-destructive-foreground shadow"
+                          aria-label="Remove donation QR image"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                      <Button type="button" variant="outline" size="sm" onClick={() => donationQrInputRef.current?.click()} disabled={donationQrUploading}>
+                        {donationQrUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ImageIcon className="mr-2 h-4 w-4" />}
+                        Replace image
+                      </Button>
                     </div>
                   ) : (
                     <div
