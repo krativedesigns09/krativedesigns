@@ -58,28 +58,31 @@ const sectionTitleMap: Record<SectionKey, string> = {
 
 const makeStyles = (tpl: ResumeTemplate) =>
   StyleSheet.create({
-    page: { paddingTop: 36, paddingRight: 40, paddingBottom: 36, paddingLeft: 40, fontFamily: tpl.font.family, fontSize: tpl.font.sizeBase, color: tpl.text, lineHeight: 1.4, backgroundColor: tpl.background },
-    headerExec: { flexDirection: "row", gap: 16, alignItems: "center", backgroundColor: "#ffffff", padding: 14, borderRadius: 4, borderLeftWidth: 4, borderLeftColor: tpl.accent, marginBottom: 18 },
-    headerMin: { flexDirection: "row", gap: 14, alignItems: "center", marginBottom: 18 },
-    headerAts: { marginBottom: 16 },
+    page: { padding: 42, fontFamily: tpl.font.family, fontSize: (tpl.font.sizeBase + 1) * 0.75, color: tpl.text, lineHeight: 1.5, backgroundColor: tpl.background },
+    headerExec: { flexDirection: "row", gap: 16.5, alignItems: "center", backgroundColor: "#ffffff", padding: 16.5, borderRadius: 6, borderLeftWidth: 4.5, borderLeftColor: tpl.accent, marginBottom: 18 },
+    headerMin: { flexDirection: "row", gap: 15, alignItems: "center", marginBottom: 18 },
+    headerAts: { marginBottom: 16.5 },
+    headerCopy: { flexGrow: 1, flexShrink: 1, minWidth: 0 },
     photoCircle: { width: 72, height: 72, borderRadius: 36, objectFit: "cover" },
-    photoSquare: { width: 72, height: 72, borderRadius: 4, objectFit: "cover" },
-    name: { fontSize: tpl.font.sizeName, fontWeight: 700, color: tpl.accent },
-    nameAts: { fontSize: tpl.font.sizeName + 2, fontWeight: 700, color: tpl.text, letterSpacing: 1 },
-    title: { color: tpl.mutedText, marginTop: 6, marginBottom: 4, fontSize: tpl.font.sizeBase + 1 },
-    contact: { color: tpl.mutedText, fontSize: tpl.font.sizeBase - 1, marginTop: 4, lineHeight: 1.5 },
-    section: { marginBottom: 10 },
-    sectionTitleExec: { fontSize: tpl.font.sizeHeading, fontWeight: 700, color: tpl.accent, textTransform: "uppercase", letterSpacing: 1, borderBottomWidth: 1.5, borderBottomColor: tpl.accent, paddingBottom: 2, marginBottom: 4 },
-    sectionTitleMin: { fontSize: tpl.font.sizeHeading, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1, borderBottomWidth: 0.6, borderBottomColor: tpl.divider, paddingBottom: 2, marginBottom: 4 },
-    sectionTitleBanner: { fontSize: tpl.font.sizeHeading, fontWeight: 700, color: "#ffffff", backgroundColor: tpl.accent, textTransform: "uppercase", letterSpacing: 1, padding: 4, marginBottom: 4 },
-    sectionTitleClassic: { fontSize: tpl.font.sizeHeading, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1, borderBottomWidth: 0.6, borderBottomColor: tpl.divider, paddingBottom: 2, marginBottom: 4 },
+    photoSquare: { width: 69, height: 69, borderRadius: 4.5, objectFit: "cover" },
+    name: { fontSize: (tpl.font.sizeName + 6) * 0.75, lineHeight: 1.1, fontWeight: 700, color: tpl.accent, letterSpacing: 0.375 },
+    nameAts: { fontSize: (tpl.font.sizeName + (tpl.style === "minimal" ? 6 : 8)) * 0.75, lineHeight: 1.1, fontWeight: 700, color: tpl.text, letterSpacing: tpl.style === "minimal" ? 0.75 : 1.125 },
+    title: { color: tpl.mutedText, marginTop: 6, marginBottom: 6, fontSize: (tpl.font.sizeBase + 2) * 0.75, fontWeight: tpl.style === "minimal" ? 400 : 600 },
+    contact: { color: tpl.mutedText, fontSize: 8.25, lineHeight: 1.6 },
+    section: { marginBottom: 10.5 },
+    sectionTitleExec: { fontSize: (tpl.font.sizeHeading + 1) * 0.75, fontWeight: 700, color: tpl.accent, textTransform: tpl.uppercaseHeadings ? "uppercase" : "none", letterSpacing: 0.75, borderBottomWidth: 1.5, borderBottomColor: tpl.accent, paddingBottom: 2.25, marginBottom: 6 },
+    sectionTitleMin: { fontSize: (tpl.font.sizeHeading + 1) * 0.75, fontWeight: 700, color: tpl.text, textTransform: tpl.uppercaseHeadings ? "uppercase" : "none", letterSpacing: 0.75, borderBottomWidth: 0.75, borderBottomColor: tpl.divider, paddingBottom: 3, marginBottom: 6 },
+    sectionTitleBanner: { fontSize: (tpl.font.sizeHeading + 1) * 0.75, fontWeight: 700, color: "#ffffff", backgroundColor: tpl.accent, textTransform: tpl.uppercaseHeadings ? "uppercase" : "none", letterSpacing: 0.75, paddingVertical: 3, paddingHorizontal: 6, marginBottom: 6 },
+    sectionTitleClassic: { fontSize: (tpl.font.sizeHeading + 1) * 0.75, fontWeight: 700, color: tpl.text, textTransform: tpl.uppercaseHeadings ? "uppercase" : "none", letterSpacing: 0.75, borderBottomWidth: 0.75, borderBottomColor: tpl.divider, paddingBottom: 1.5, marginBottom: 6 },
     entry: { marginBottom: 6 },
-    rowBetween: { flexDirection: "row", justifyContent: "space-between" },
+    rowBetween: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
+    rowPrimary: { flexGrow: 1, flexShrink: 1, minWidth: 0 },
+    rowDate: { flexShrink: 0, maxWidth: 120, textAlign: "right" },
     bold: { fontWeight: 700 },
     muted: { color: tpl.mutedText },
     bullet: { flexDirection: "row", marginTop: 1 },
-    bulletDot: { width: 8 },
-    divider: { borderBottomWidth: 0.6, borderBottomColor: tpl.divider, marginVertical: 6 },
+    bulletDot: { width: 12 },
+    divider: { borderBottomWidth: 1.125, borderBottomColor: tpl.divider, marginTop: 10.5 },
   });
 
 export function ResumePdf({ data, selectedSections, templateId }: { data: ResumeData; selectedSections: SectionKey[]; templateId?: string }) {
@@ -95,7 +98,7 @@ export function ResumePdf({ data, selectedSections, templateId }: { data: Resume
       return (
         <View style={styles.headerExec}>
           {photo && <Image src={photo} style={styles.photoCircle} />}
-          <View>
+          <View style={styles.headerCopy}>
             <Text style={styles.name}>{p.fullName}</Text>
             {p.title ? <Text style={styles.title}>{p.title}</Text> : null}
             {contact.length ? <Text style={styles.contact}>{contact.join("  •  ")}</Text> : null}
@@ -107,7 +110,7 @@ export function ResumePdf({ data, selectedSections, templateId }: { data: Resume
       return (
         <View style={styles.headerMin}>
           {photo && <Image src={photo} style={styles.photoSquare} />}
-          <View>
+          <View style={styles.headerCopy}>
             <Text style={styles.nameAts}>{p.fullName}</Text>
             {p.title ? <Text style={styles.title}>{p.title}</Text> : null}
             {contact.length ? <Text style={styles.contact}>{contact.join("  ·  ")}</Text> : null}
@@ -139,7 +142,7 @@ export function ResumePdf({ data, selectedSections, templateId }: { data: Resume
           const title = key === "custom" ? (data.customTitle || "Custom Section") : sectionTitleMap[key];
           return (
             <View key={key} style={styles.section}>
-              <Text style={titleStyle}>{title}</Text>
+              <Text style={titleStyle} minPresenceAhead={18}>{title}</Text>
               {renderSection(key, data, styles)}
             </View>
           );
@@ -168,10 +171,10 @@ function GenericPdfList({ entries, styles }: { entries: GenericEntry[]; styles: 
   return (
     <View>
       {entries.map((e) => (
-        <View key={e.id} style={styles.entry}>
+        <View key={e.id} style={styles.entry} wrap={false}>
           <View style={styles.rowBetween}>
-            <Text style={styles.bold}>{e.title}{e.organization ? ` · ${e.organization}` : ""}</Text>
-            <Text style={styles.muted}>
+            <Text style={[styles.bold, styles.rowPrimary]}>{e.title}{e.organization ? ` · ${e.organization}` : ""}</Text>
+            <Text style={[styles.muted, styles.rowDate]}>
               {(e.startDate || e.endDate || e.current) ? formatDateRange(e.startDate, e.endDate, e.current) : ""}
             </Text>
           </View>
@@ -197,10 +200,10 @@ function renderSection(key: SectionKey, data: ResumeData, styles: ReturnType<typ
       return (
         <View>
           {data.experience.map((e) => (
-            <View key={e.id} style={styles.entry}>
+            <View key={e.id} style={styles.entry} wrap={false}>
               <View style={styles.rowBetween}>
-                <Text style={styles.bold}>{e.jobTitle}{e.organization ? ` · ${e.organization}` : ""}</Text>
-                <Text style={styles.muted}>{formatDateRange(e.startDate, e.endDate, e.current)}</Text>
+                <Text style={[styles.bold, styles.rowPrimary]}>{e.jobTitle}{e.organization ? ` · ${e.organization}` : ""}</Text>
+                <Text style={[styles.muted, styles.rowDate]}>{formatDateRange(e.startDate, e.endDate, e.current)}</Text>
               </View>
               {e.location ? <Text style={styles.muted}>{e.location}</Text> : null}
               {e.description ? <Bullets text={e.description} styles={styles} /> : null}
@@ -212,10 +215,10 @@ function renderSection(key: SectionKey, data: ResumeData, styles: ReturnType<typ
       return (
         <View>
           {data.education.map((e) => (
-            <View key={e.id} style={styles.entry}>
+            <View key={e.id} style={styles.entry} wrap={false}>
               <View style={styles.rowBetween}>
-                <Text style={styles.bold}>{e.degree}{e.institution ? ` · ${e.institution}` : ""}</Text>
-                <Text style={styles.muted}>{formatDateRange(e.startDate, e.endDate, e.current)}</Text>
+                <Text style={[styles.bold, styles.rowPrimary]}>{e.degree}{e.institution ? ` · ${e.institution}` : ""}</Text>
+                <Text style={[styles.muted, styles.rowDate]}>{formatDateRange(e.startDate, e.endDate, e.current)}</Text>
               </View>
               {e.location ? <Text style={styles.muted}>{e.location}</Text> : null}
               {e.description ? <Text>{e.description}</Text> : null}
@@ -228,10 +231,10 @@ function renderSection(key: SectionKey, data: ResumeData, styles: ReturnType<typ
       return (
         <View>
           {data.projects.map((p) => (
-            <View key={p.id} style={styles.entry}>
+            <View key={p.id} style={styles.entry} wrap={false}>
               <View style={styles.rowBetween}>
-                <Text style={styles.bold}>{p.name}{p.technologies ? ` — ${p.technologies}` : ""}</Text>
-                <Text style={styles.muted}>{p.duration}</Text>
+                <Text style={[styles.bold, styles.rowPrimary]}>{p.name}{p.technologies ? ` — ${p.technologies}` : ""}</Text>
+                <Text style={[styles.muted, styles.rowDate]}>{p.duration}</Text>
               </View>
               {p.link ? <Text style={styles.muted}>{p.link}</Text> : null}
               {p.description ? <Text>{p.description}</Text> : null}
@@ -261,10 +264,10 @@ function renderSection(key: SectionKey, data: ResumeData, styles: ReturnType<typ
       return (
         <View>
           {data.volunteer.map((v) => (
-            <View key={v.id} style={styles.entry}>
+            <View key={v.id} style={styles.entry} wrap={false}>
               <View style={styles.rowBetween}>
-                <Text style={styles.bold}>{v.role} · {v.organization}</Text>
-                <Text style={styles.muted}>{formatDateRange(v.startDate, v.endDate, v.current)}</Text>
+                <Text style={[styles.bold, styles.rowPrimary]}>{v.role} · {v.organization}</Text>
+                <Text style={[styles.muted, styles.rowDate]}>{formatDateRange(v.startDate, v.endDate, v.current)}</Text>
               </View>
               {v.description ? <Text>{v.description}</Text> : null}
             </View>
