@@ -45,8 +45,13 @@ const noBorders = {
 } as const;
 
 export async function exportDocx(data: ResumeData, selectedSections: SectionKey[], templateId?: string) {
-  const d = await import("docx");
   const { saveAs } = await import("file-saver");
+  const blob = await createDocxBlob(data, selectedSections, templateId);
+  saveAs(blob, `${(data.personal.fullName || "resume").replace(/\s+/g, "_")}.docx`);
+}
+
+export async function createDocxBlob(data: ResumeData, selectedSections: SectionKey[], templateId?: string) {
+  const d = await import("docx");
   const tpl = getTemplate(templateId);
   const ctx: Context = {
     d,
@@ -98,8 +103,7 @@ export async function exportDocx(data: ResumeData, selectedSections: SectionKey[
     }],
   });
 
-  const blob = await d.Packer.toBlob(doc);
-  saveAs(blob, `${(data.personal.fullName || "resume").replace(/\s+/g, "_")}.docx`);
+  return d.Packer.toBlob(doc);
 }
 
 async function buildHeader(data: ResumeData, ctx: Context): Promise<Block[]> {
