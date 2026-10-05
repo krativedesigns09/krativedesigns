@@ -326,7 +326,24 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_site_settings: {
+        Row: {
+          id: number | null
+          settings: Json | null
+          updated_at: string | null
+        }
+        Insert: {
+          id?: number | null
+          settings?: never
+          updated_at?: string | null
+        }
+        Update: {
+          id?: number | null
+          settings?: never
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never
