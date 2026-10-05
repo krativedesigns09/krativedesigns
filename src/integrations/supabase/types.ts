@@ -282,6 +282,24 @@ export type Database = {
         }
         Relationships: []
       }
+      site_public_settings: {
+        Row: {
+          id: number
+          settings: Json
+          updated_at: string
+        }
+        Insert: {
+          id: number
+          settings: Json
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          settings?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
           id: number
@@ -329,7 +347,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      get_public_site_settings: { Args: never; Returns: Json }
+      [_ in never]: never
     }
     Enums: {
       app_role: "admin" | "user"
