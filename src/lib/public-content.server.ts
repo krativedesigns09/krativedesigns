@@ -172,7 +172,7 @@ function deepMerge<T extends object>(base: T, override: Partial<T>): T {
 
 export async function getPublicSiteSettings() {
   const { data, error } = await getPublicClient()
-    .from("site_settings")
+    .from("site_public_settings")
     .select("settings")
     .eq("id", 1)
     .maybeSingle();
