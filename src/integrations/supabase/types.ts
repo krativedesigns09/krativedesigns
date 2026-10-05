@@ -326,27 +326,10 @@ export type Database = {
       }
     }
     Views: {
-      public_site_settings: {
-        Row: {
-          id: number | null
-          settings: Json | null
-          updated_at: string | null
-        }
-        Insert: {
-          id?: number | null
-          settings?: never
-          updated_at?: string | null
-        }
-        Update: {
-          id?: number | null
-          settings?: never
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_public_site_settings: { Args: never; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "user"
