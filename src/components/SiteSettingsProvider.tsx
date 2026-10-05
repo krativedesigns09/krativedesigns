@@ -43,7 +43,7 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
 
   const load = async () => {
     const { data } = await supabase
-      .from("site_settings")
+      .from("site_public_settings")
       .select("settings")
       .eq("id", 1)
       .maybeSingle();
