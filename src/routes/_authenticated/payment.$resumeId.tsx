@@ -70,6 +70,10 @@ function PaymentGate() {
     })();
   }, [resumeId, user]);
 
+  useEffect(() => {
+    if (!p.enabled) navigate({ to: "/build/review", replace: true });
+  }, [p.enabled, navigate]);
+
   const upiLink = useMemo(() => {
     if (p.upiLink) return p.upiLink;
     if (!p.upiId) return "";
@@ -136,6 +140,7 @@ function PaymentGate() {
     }
   };
 
+  if (!p.enabled) return null;
   if (loading) return <div className="grid min-h-dvh place-items-center text-muted-foreground">Loading…</div>;
 
   return (

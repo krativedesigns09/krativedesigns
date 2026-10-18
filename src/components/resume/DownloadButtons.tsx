@@ -150,12 +150,12 @@ export function DownloadButtons() {
 
     if (requiresNewResume) {
       // Divergence too large — create a new resume ID
-      toast.info(
-        `Major identity changes detected (${similarity}% similarity). ` +
-          "A new resume has been created requiring its own payment. " +
-          "Your previous resume is preserved in History.",
-        { duration: 8000 },
-      );
+        toast.info(
+          paymentRequired
+            ? `Major identity changes detected (${similarity}% similarity). A new resume has been created requiring its own payment. Your previous resume is preserved in History.`
+            : "Major identity changes detected. A new resume has been created, and your previous resume is preserved in History.",
+          { duration: 8000 },
+        );
 
       const payload = {
         user_id: user.id,
@@ -237,10 +237,9 @@ export function DownloadButtons() {
         setFirstDownloadAt(now);
         // Also store baseline snapshot now that this version is "official"
         setBaselineSnapshot(buildSnapshot(data));
-        toast.info(
-          "Download successful! You have 1 hour to make minor corrections without repaying.",
-          { duration: 6000 },
-        );
+        if (paymentRequired) {
+          toast.info("Download successful! You have 1 hour to make minor corrections without repaying.", { duration: 6000 });
+        }
       }
 
       // Increment download_count on the server (best-effort)
@@ -298,7 +297,7 @@ export function DownloadButtons() {
     <>
       <div className="flex flex-col items-end gap-3">
         {/* Correction-window countdown banner */}
-        {correctionMs > 0 && (
+        {paymentRequired && correctionMs > 0 && (
           <div className="flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/5 px-3 py-1.5 text-xs text-amber-700 dark:text-amber-400">
             <Timer className="h-3.5 w-3.5 shrink-0" />
             <span>

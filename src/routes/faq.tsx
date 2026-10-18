@@ -5,10 +5,15 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { AdSlot } from "@/components/AdSlot";
 import { matchesLocation } from "@/lib/content-locations";
 import { getPublicFaqs } from "@/lib/public-content.functions";
+import { getPublicSiteSettings } from "@/lib/public-content.functions";
 import { absoluteSiteUrl } from "@/lib/site-url";
+import { isPaymentSpecificContent } from "@/lib/payment-content";
 
 export const Route = createFileRoute("/faq")({
-  loader: () => getPublicFaqs(),
+  loader: async () => {
+    const [faqs, settings] = await Promise.all([getPublicFaqs(), getPublicSiteSettings()]);
+    return { faqs, paymentEnabled: settings.payment.enabled };
+  },
   head: () => ({
     meta: [
       { title: "FAQ — Resume Builder Pro" },
@@ -48,9 +53,12 @@ const breadcrumbSchema = {
 };
 
 function FaqPage() {
-  const allFaqs = Route.useLoaderData();
+  const { faqs: allFaqs, paymentEnabled } = Route.useLoaderData();
   const [open, setOpen] = useState<string | null>(null);
-  const faqs = allFaqs.filter((faq) => matchesLocation(faq.page_context, "faq"));
+  const faqs = allFaqs.filter((faq) =>
+    matchesLocation(faq.page_context, "faq") &&
+    (paymentEnabled || !isPaymentSpecificContent(faq.question, faq.answer)),
+  );
 
   // Group by category
   const grouped = faqs.reduce<Record<string, FaqItem[]>>((acc, faq) => {
