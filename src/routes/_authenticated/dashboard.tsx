@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
+import { useSiteSettings } from "@/components/SiteSettingsProvider";
 import { useResumeStore } from "@/lib/resume/store";
 import type { ResumeData, SectionKey } from "@/lib/resume/types";
 import type { TemplateId } from "@/lib/resume/template-config";
@@ -98,6 +99,7 @@ function CorrectionCountdown({ firstDownloadAt }: { firstDownloadAt: string | nu
 
 function Dashboard() {
   const { user, isAdmin, signOut } = useAuth();
+  const { settings } = useSiteSettings();
   const navigate = useNavigate();
   const {
     setData, setSelectedSections, setTemplateId, reset,
@@ -133,7 +135,7 @@ function Dashboard() {
 
   // Real-time subscription: when a payment row for me changes to approved, notify.
   useEffect(() => {
-    if (!user) return;
+    if (!user || !settings.payment.enabled) return;
     const channel = supabase
       .channel("payment-updates")
       .on(
@@ -158,7 +160,7 @@ function Dashboard() {
       .subscribe();
     return () => { supabase.removeChannel(channel); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, resumes]);
+  }, [user, resumes, settings.payment.enabled]);
 
   const openResume = (r: ResumeRow) => {
     reset();
@@ -260,18 +262,18 @@ function Dashboard() {
                   <CardContent className="space-y-3 p-4">
                     <div className="flex items-start justify-between gap-2">
                       <p className="min-w-0 truncate font-semibold">{r.name}</p>
-                      {pay && <StatusBadge status={pay.status} />}
+                      {settings.payment.enabled && pay && <StatusBadge status={pay.status} />}
                     </div>
                     <p className="text-xs text-muted-foreground">
                       Updated {new Date(r.updated_at).toLocaleDateString()} · {r.download_count} downloads
                     </p>
 
                     {/* Correction window countdown */}
-                    {pay?.status === "approved" && isCurrentResume && (
+                    {settings.payment.enabled && pay?.status === "approved" && isCurrentResume && (
                       <CorrectionCountdown firstDownloadAt={firstDlAt} />
                     )}
 
-                    {pay?.status === "approved" && (
+                    {(!settings.payment.enabled || pay?.status === "approved") && (
                       <Button size="sm" className="w-full" onClick={() => downloadResume(r)}>
                         <Download className="mr-2 h-3.5 w-3.5" />Download Resume
                       </Button>

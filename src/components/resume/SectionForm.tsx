@@ -11,6 +11,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle, ArrowDown, ArrowUp, Plus, Trash2, X } from "lucide-react";
 import { useResumeStore, uid } from "@/lib/resume/store";
 import { hasIdentityChange } from "@/lib/resume/fingerprint";
+import { useSiteSettings } from "@/components/SiteSettingsProvider";
 import type {
   AchievementEntry,
   CertificationEntry,
@@ -116,13 +117,14 @@ function reorder<T>(list: T[], idx: number, dir: -1 | 1): T[] {
 
 function PersonalForm() {
   const { data, patchPersonal, baselineSnapshot } = useResumeStore();
+  const { settings } = useSiteSettings();
   const p = data.personal;
 
   // Show the identity-change warning only when:
   // 1. There is an approved baseline (the user has already paid), AND
   // 2. One or more high-weight fields have meaningfully changed.
   const showIdentityWarning =
-    !!baselineSnapshot && hasIdentityChange(data, baselineSnapshot);
+    settings.payment.enabled && !!baselineSnapshot && hasIdentityChange(data, baselineSnapshot);
 
   const onPhoto = (file?: File) => {
     if (!file) return;

@@ -6,12 +6,15 @@ import { Link } from "@tanstack/react-router";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { supabase } from "@/integrations/supabase/client";
 import { matchesLocation } from "@/lib/content-locations";
+import { shouldShowContentWhenPaymentsDisabled } from "@/lib/payment-content";
+import { useSiteSettings } from "@/components/SiteSettingsProvider";
 
 type Faq = { id: string; question: string; answer: string; page_context: string | null };
 type Resource = { id: string; title: string; slug: string; excerpt: string; builder_context: string | null };
 
 function useFaqs(target: string) {
   const [faqs, setFaqs] = useState<Faq[] | null>(null);
+  const { settings } = useSiteSettings();
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -23,14 +26,17 @@ function useFaqs(target: string) {
           .order("display_order", { ascending: true });
         if (cancelled) return;
         if (error) { setFaqs([]); return; }
-        const filtered = ((data ?? []) as Faq[]).filter((f) => matchesLocation(f.page_context, target));
+        const filtered = ((data ?? []) as Faq[]).filter((f) =>
+          matchesLocation(f.page_context, target) &&
+          shouldShowContentWhenPaymentsDisabled(settings.payment.enabled, f.question, f.answer),
+        );
         setFaqs(filtered);
       } catch {
         if (!cancelled) setFaqs([]);
       }
     })();
     return () => { cancelled = true; };
-  }, [target]);
+  }, [target, settings.payment.enabled]);
   return faqs;
 }
 

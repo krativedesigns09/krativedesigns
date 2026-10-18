@@ -19,12 +19,16 @@ import { useAuth } from "@/lib/auth-context";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AdSlot } from "@/components/AdSlot";
 import { matchesLocation } from "@/lib/content-locations";
-import { getPublicFaqs } from "@/lib/public-content.functions";
+import { getPublicFaqs, getPublicSiteSettings } from "@/lib/public-content.functions";
 import { absoluteSiteUrl } from "@/lib/site-url";
+import { shouldShowContentWhenPaymentsDisabled } from "@/lib/payment-content";
 
 export const Route = createFileRoute("/")(
   {
-    loader: () => getPublicFaqs(),
+    loader: async () => {
+      const [faqs, settings] = await Promise.all([getPublicFaqs(), getPublicSiteSettings()]);
+      return { faqs, paymentEnabled: settings.payment.enabled };
+    },
     head: () => ({
       meta: [
         { title: "Resume Builder Pro — ATS-friendly resumes in minutes" },
@@ -233,9 +237,12 @@ function Features() {
 }
 
 function HomepageFaqs() {
-  const allFaqs = Route.useLoaderData();
+  const { faqs: allFaqs, paymentEnabled } = Route.useLoaderData();
   const [open, setOpen] = useState<string | null>(null);
-  const faqs = allFaqs.filter((faq) => matchesLocation(faq.page_context, "homepage"));
+  const faqs = allFaqs.filter((faq) =>
+    matchesLocation(faq.page_context, "homepage") &&
+    shouldShowContentWhenPaymentsDisabled(paymentEnabled, faq.question, faq.answer),
+  );
 
   if (faqs.length === 0) return null;
 
