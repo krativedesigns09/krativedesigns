@@ -28,7 +28,7 @@ interface PaymentRow {
 function PaymentGate() {
   const { resumeId } = useParams({ from: "/_authenticated/payment/$resumeId" });
   const { user } = useAuth();
-  const { settings } = useSiteSettings();
+  const { settings, loading: settingsLoading } = useSiteSettings();
   const navigate = useNavigate();
   const p = settings.payment;
 
@@ -71,8 +71,8 @@ function PaymentGate() {
   }, [resumeId, user]);
 
   useEffect(() => {
-    if (!p.enabled) navigate({ to: "/build/review", replace: true });
-  }, [p.enabled, navigate]);
+    if (!settingsLoading && !p.enabled) navigate({ to: "/build/review", replace: true });
+  }, [p.enabled, settingsLoading, navigate]);
 
   const upiLink = useMemo(() => {
     if (p.upiLink) return p.upiLink;
@@ -140,7 +140,7 @@ function PaymentGate() {
     }
   };
 
-  if (!p.enabled) return null;
+  if (settingsLoading || !p.enabled) return null;
   if (loading) return <div className="grid min-h-dvh place-items-center text-muted-foreground">Loading…</div>;
 
   return (

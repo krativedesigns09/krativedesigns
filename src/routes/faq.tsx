@@ -4,10 +4,9 @@ import { ChevronDown, ChevronUp, HelpCircle } from "lucide-react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AdSlot } from "@/components/AdSlot";
 import { matchesLocation } from "@/lib/content-locations";
-import { getPublicFaqs } from "@/lib/public-content.functions";
-import { getPublicSiteSettings } from "@/lib/public-content.functions";
+import { getPublicFaqs, getPublicSiteSettings } from "@/lib/public-content.functions";
 import { absoluteSiteUrl } from "@/lib/site-url";
-import { isPaymentSpecificContent } from "@/lib/payment-content";
+import { shouldShowContentWhenPaymentsDisabled } from "@/lib/payment-content";
 
 export const Route = createFileRoute("/faq")({
   loader: async () => {
@@ -57,7 +56,7 @@ function FaqPage() {
   const [open, setOpen] = useState<string | null>(null);
   const faqs = allFaqs.filter((faq) =>
     matchesLocation(faq.page_context, "faq") &&
-    (paymentEnabled || !isPaymentSpecificContent(faq.question, faq.answer)),
+    shouldShowContentWhenPaymentsDisabled(paymentEnabled, faq.question, faq.answer),
   );
 
   // Group by category
