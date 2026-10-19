@@ -1,34 +1,38 @@
-import { describe, expect, it } from "bun:test";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
 import { shouldShowContentWhenPaymentsDisabled } from "./payment-content";
 
 describe("payment-specific content visibility", () => {
   it("hides payment instructions while the payment system is disabled", () => {
-    expect(
+    assert.equal(
       shouldShowContentWhenPaymentsDisabled(
         false,
         "How does payment verification work?",
         "Your download unlocks after payment approval.",
       ),
-    ).toBe(false);
+      false,
+    );
   });
 
   it("keeps ordinary resume help visible while the payment system is disabled", () => {
-    expect(
+    assert.equal(
       shouldShowContentWhenPaymentsDisabled(
         false,
         "Can I edit my resume later?",
         "Yes, you can reopen and update any saved resume.",
       ),
-    ).toBe(true);
+      true,
+    );
   });
 
   it("preserves payment guidance when the payment system is enabled", () => {
-    expect(
+    assert.equal(
       shouldShowContentWhenPaymentsDisabled(
         true,
         "How does payment verification work?",
         "Your download unlocks after payment approval.",
       ),
-    ).toBe(true);
+      true,
+    );
   });
 });
