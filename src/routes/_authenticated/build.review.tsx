@@ -6,6 +6,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { useResumeStore } from "@/lib/resume/store";
 import { ResumePreview } from "@/components/resume/ResumePreview";
 import { DownloadButtons } from "@/components/resume/DownloadButtons";
+import { SectionManager } from "@/components/resume/SectionManager";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { SECTIONS, ADDITIONAL_SECTION_GROUPS } from "@/lib/resume/types";
 import { adminConfig } from "@/lib/resume/admin-config";
@@ -84,6 +85,7 @@ function Review() {
             );
           })}
           <div className="space-y-2 pt-4">
+            <SectionManager className="w-full" align="start" />
             <Button variant="outline" asChild className="w-full">
               <Link to="/build/order"><ArrowUpDown className="mr-2 h-4 w-4" />Reorder sections</Link>
             </Button>
