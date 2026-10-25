@@ -18,7 +18,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, GripVertical, Lock } from "lucide-react";
+import { ArrowLeft, ArrowRight, GripVertical, ListPlus, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -43,51 +43,28 @@ export const Route = createFileRoute("/_authenticated/build/order")({
   component: OrderSections,
 });
 
-function SortableRow({
-  sKey,
-  title,
-  filled,
-  onUp,
-  onDown,
-  isFirst,
-  isLast,
-}: {
-  sKey: SectionKey;
-  title: string;
-  filled: boolean;
-  onUp: () => void;
-  onDown: () => void;
-  isFirst: boolean;
-  isLast: boolean;
-}) {
+/**
+ * Whole row is the drag surface: press and hold, then move and drop anywhere.
+ * Keyboard users can focus a row (Tab), lift it with Space/Enter and reorder
+ * with the arrow keys — no separate buttons needed.
+ */
+function SortableRow({ sKey, title }: { sKey: SectionKey; title: string }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: sKey });
 
   return (
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`flex items-center gap-3 rounded-xl border bg-card p-3 ${isDragging ? "z-10 shadow-lg" : ""}`}
+      className={`flex touch-none select-none items-center gap-3 rounded-xl border bg-card p-3 ${
+        isDragging ? "z-10 cursor-grabbing shadow-lg ring-2 ring-primary" : "cursor-grab active:cursor-grabbing"
+      }`}
+      aria-label={`Reorder ${title}`}
+      {...attributes}
+      {...listeners}
     >
-      <button
-        type="button"
-        className="cursor-grab touch-none rounded-md p-1 text-muted-foreground hover:bg-accent active:cursor-grabbing"
-        aria-label={`Drag ${title}`}
-        {...attributes}
-        {...listeners}
-      >
-        <GripVertical className="h-5 w-5" />
-      </button>
+      <GripVertical className="h-5 w-5 shrink-0 text-muted-foreground" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{title}</p>
-               {!filled && <p className="text-xs text-muted-foreground">No content added yet — it will be placed after filled sections.</p>}
-      </div>
-      <div className="flex flex-col">
-        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={onUp} disabled={isFirst} aria-label={`Move ${title} up`}>
-          <ChevronUp className="h-4 w-4" />
-        </Button>
-        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={onDown} disabled={isLast} aria-label={`Move ${title} down`}>
-          <ChevronDown className="h-4 w-4" />
-        </Button>
       </div>
     </li>
   );
@@ -132,11 +109,7 @@ function OrderSections() {
     commit(arrayMove(orderable, from, to));
   };
 
-  const move = (index: number, delta: number) => {
-    const to = index + delta;
-    if (to < 0 || to >= orderable.length) return;
-    commit(arrayMove(orderable, index, to));
-  };
+  const rowTitle = (key: SectionKey) => (key === "custom" ? data.customTitle || "Custom Section" : sectionTitle(key));
 
   return (
     <div className="min-h-dvh bg-background">
@@ -155,9 +128,10 @@ function OrderSections() {
           <div className="mb-5">
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Arrange your resume</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Drag sections up or down — the downloaded PDF and DOCX follow exactly this order. Different
-              professions prioritise different sections (e.g. legal roles often lead with Education or Bar
-              Admissions, while engineers lead with Skills).
+              Press and hold a section, drag it anywhere in the list and drop it — the downloaded PDF and DOCX follow
+              exactly this order. Keyboard: Tab to a section, lift it with Space, then use the arrow keys. Different
+              professions prioritise different sections (e.g. legal roles often lead with Education or Bar Admissions,
+              while engineers lead with Skills).
             </p>
           </div>
 
@@ -170,25 +144,30 @@ function OrderSections() {
 
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
               <SortableContext items={orderable} strategy={verticalListSortingStrategy}>
-                {orderable.map((key, i) => (
-                  <SortableRow
-                    key={key}
-                    sKey={key}
-                    title={key === "custom" ? data.customTitle || "Custom Section" : sectionTitle(key)}
-                    filled={isSectionFilled(key, data)}
-                    onUp={() => move(i, -1)}
-                    onDown={() => move(i, 1)}
-                    isFirst={i === 0}
-                    isLast={i === orderable.length - 1}
-                  />
+                {orderable.map((key) => (
+                  <SortableRow key={key} sKey={key} title={rowTitle(key)} />
                 ))}
               </SortableContext>
             </DndContext>
+
+            {unfilledSelected.map((key) => (
+              <li
+                key={key}
+                className="flex items-center gap-3 rounded-xl border border-dashed bg-muted/30 p-3 text-muted-foreground"
+              >
+                <GripVertical className="h-5 w-5 shrink-0 opacity-40" />
+                <p className="truncate text-sm">{rowTitle(key)}</p>
+                <span className="ml-auto shrink-0 text-xs">No content yet</span>
+              </li>
+            ))}
           </ul>
 
-          <div className="mt-8 flex justify-between gap-2">
+          <div className="mt-8 flex flex-wrap justify-between gap-2">
             <Button variant="outline" asChild>
               <Link to="/build/form"><ArrowLeft className="mr-2 h-4 w-4" />Back to editor</Link>
+            </Button>
+            <Button variant="outline" asChild>
+              <Link to="/build/sections"><ListPlus className="mr-2 h-4 w-4" />Add or remove sections</Link>
             </Button>
             <Button onClick={() => navigate({ to: "/build/template" })}>
               Choose template<ArrowRight className="ml-2 h-4 w-4" />
