@@ -11,6 +11,7 @@ import { SECTIONS, ADDITIONAL_SECTION_GROUPS } from "@/lib/resume/types";
 import { completionPercent } from "@/lib/resume/helpers";
 import { SectionForm } from "@/components/resume/SectionForm";
 import { ResumePreview } from "@/components/resume/ResumePreview";
+import { SectionManager } from "@/components/resume/SectionManager";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { adminConfig } from "@/lib/resume/admin-config";
 import { SummaryGuidePanel } from "@/components/builder/BuilderContentPanels";
@@ -85,6 +86,7 @@ function BuildForm() {
             </div>
           </div>
           <div className="flex items-center gap-3">
+            <SectionManager />
             <div className="flex w-44 items-center gap-2 sm:w-64">
               <Progress value={percent} className="h-1.5" />
               <span className="text-xs tabular-nums text-muted-foreground">{percent}%</span>
