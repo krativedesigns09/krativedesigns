@@ -44,7 +44,7 @@ function Review() {
 
   return (
     <div className="min-h-dvh bg-background">
-      <header className="sticky top-0 z-30 border-b bg-background/80 backdrop-blur">
+      <header className="glass-panel sticky top-0 z-30 border-x-0 border-t-0">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
           <Link to="/" className="font-semibold">{adminConfig.brand.name}</Link>
           <div className="flex items-center gap-2">
@@ -58,7 +58,7 @@ function Review() {
 
       <main className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="space-y-2">
-          <div className="rounded-xl border bg-card p-3">
+          <div className="rounded-lg border border-border/70 bg-card/70 p-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Template</p>
             <div className="mt-1 flex items-center justify-between gap-2">
               <p className="truncate text-sm font-medium">{tpl.name}</p>
@@ -103,7 +103,7 @@ function Review() {
             </div>
             <DownloadButtons />
           </div>
-          <div className="overflow-hidden rounded-2xl border bg-muted/20 p-2 sm:p-4">
+          <div className="overflow-auto border border-border/70 bg-muted/20 p-2 sm:p-4">
             <ResumePreview data={data} selectedSections={selectedSections} templateId={templateId} />
           </div>
 

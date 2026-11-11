@@ -91,8 +91,8 @@ function FaqPage() {
       />
 
       {/* Header */}
-      <div className="border-b bg-muted/20">
-        <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+      <div className="border-b border-border/70 bg-card/35">
+        <div className="mx-auto max-w-4xl px-5 py-14 sm:px-8 sm:py-16">
           <nav className="mb-4 text-xs text-muted-foreground">
             <Link to="/" className="hover:underline">Home</Link>
             <span className="mx-1.5">›</span>
@@ -127,11 +127,11 @@ function FaqPage() {
                 {Object.keys(grouped).length > 1 && (
                   <h2 className="mb-4 text-lg font-semibold">{category}</h2>
                 )}
-                <div className="divide-y rounded-2xl border">
+                <div className="divide-y divide-border/70 border-y border-border/70">
                   {items.map((faq) => (
                     <div key={faq.id}>
                       <button
-                        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-medium"
+                        className="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-left text-sm font-medium transition-colors hover:text-primary"
                         onClick={() => setOpen(open === faq.id ? null : faq.id)}
                         aria-expanded={open === faq.id}
                       >
@@ -143,7 +143,7 @@ function FaqPage() {
                         )}
                       </button>
                       {open === faq.id && (
-                        <div className="px-5 pb-4 text-sm leading-relaxed text-muted-foreground">
+                        <div className="max-w-3xl pb-5 pr-8 text-sm leading-7 text-muted-foreground">
                           {faq.answer}
                         </div>
                       )}
@@ -155,7 +155,7 @@ function FaqPage() {
           </div>
         )}
 
-        <div className="mt-10 rounded-2xl border bg-card p-6 text-center">
+        <div className="mt-12 border-t border-border/70 py-8">
           <p className="font-medium">Still have questions?</p>
           <p className="mt-1 text-sm text-muted-foreground">
             We're happy to help. Reach out via the contact page.

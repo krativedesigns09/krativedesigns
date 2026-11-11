@@ -72,7 +72,7 @@ function ResourceDetailPage() {
   return (
     <div className="min-h-dvh bg-background">
 
-      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+      <div className="mx-auto max-w-3xl px-5 py-14 sm:px-8 sm:py-16">
         {/* Breadcrumb nav */}
         <nav className="mb-6 text-xs text-muted-foreground">
           <Link to="/" className="hover:underline">
@@ -97,7 +97,7 @@ function ResourceDetailPage() {
 
         {/* Category badge */}
         {resource.resource_categories && (
-          <Badge variant="secondary" className="mb-4 rounded-full">
+        <Badge variant="secondary" className="mb-4 rounded-full font-medium">
             <Tag className="mr-1 h-3 w-3" />
             {resource.resource_categories.name}
           </Badge>
@@ -143,13 +143,13 @@ function ResourceDetailPage() {
         {related.length > 0 && (
           <section className="mb-10">
             <h2 className="mb-4 text-lg font-semibold text-foreground">Related resources</h2>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-x-6 gap-y-0 sm:grid-cols-3">
               {related.map((r) => (
                 <Link
                   key={r.id}
                   to="/resources/$slug"
                   params={{ slug: r.slug }}
-                  className="group rounded-xl border bg-card p-4 transition hover:bg-accent hover:border-primary/30"
+                  className="group border-t border-border/70 py-4 transition-colors hover:bg-accent/20 sm:px-3"
                 >
                   <p className="text-sm font-medium text-foreground group-hover:text-primary transition">
                     {r.title}

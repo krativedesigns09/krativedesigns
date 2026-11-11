@@ -82,8 +82,8 @@ function ResourcesPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
       {/* Header */}
-      <div className="border-b bg-muted/20">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <div className="border-b border-border/70 bg-card/35">
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
           <nav className="mb-4 text-xs text-muted-foreground">
             <Link to="/" className="hover:underline">Home</Link>
             <span className="mx-1.5">›</span>
@@ -104,7 +104,7 @@ function ResourcesPage() {
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         {/* Search + filter */}
-        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -114,10 +114,10 @@ function ResourcesPage() {
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             <button
               onClick={() => setActiveCategory("all")}
-              className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+              className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                 activeCategory === "all"
                   ? "bg-primary text-primary-foreground border-primary"
                   : "hover:bg-accent"
@@ -129,7 +129,7 @@ function ResourcesPage() {
               <button
                 key={c.id}
                 onClick={() => setActiveCategory(c.slug)}
-                className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                   activeCategory === c.slug
                     ? "bg-primary text-primary-foreground border-primary"
                     : "hover:bg-accent"
@@ -155,16 +155,16 @@ function ResourcesPage() {
             )}
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-x-8 gap-y-0 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((r) => (
               <Link
                 key={r.id}
                 to="/resources/$slug"
                 params={{ slug: r.slug }}
-                className="group flex flex-col rounded-2xl border bg-card p-5 transition hover:-translate-y-0.5 hover:shadow-sm"
+                className="group flex flex-col border-b border-border/70 py-6 transition-colors hover:bg-accent/20 sm:px-3"
               >
                 {r.resource_categories && (
-                  <Badge variant="secondary" className="mb-3 w-fit rounded-full text-xs">
+                  <Badge variant="secondary" className="mb-3 w-fit rounded-full text-xs font-medium">
                     {r.resource_categories.name}
                   </Badge>
                 )}

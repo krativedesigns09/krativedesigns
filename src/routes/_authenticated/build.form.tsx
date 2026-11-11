@@ -77,7 +77,7 @@ function BuildForm() {
 
   return (
     <div className="min-h-dvh bg-background">
-      <header className="sticky top-0 z-30 border-b bg-background/80 backdrop-blur">
+      <header className="glass-panel sticky top-0 z-30 border-x-0 border-t-0">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <Link to="/" className="hidden font-semibold sm:block">{adminConfig.brand.name}</Link>
@@ -115,7 +115,7 @@ function BuildForm() {
               key={`peek-${nextKey}`}
               initial={{ opacity: 0, y: 16, scale: 0.97 }}
               animate={{ opacity: 0.5, y: 16, scale: 0.97 }}
-              className="pointer-events-none absolute inset-x-4 top-4 rounded-2xl border bg-card p-6 shadow-sm"
+              className="pointer-events-none absolute inset-x-4 top-4 rounded-lg border bg-card p-6 shadow-none"
               aria-hidden
             >
               <p className="text-xs uppercase tracking-wider text-muted-foreground">Up next</p>
@@ -130,7 +130,7 @@ function BuildForm() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -24, scale: 0.98 }}
               transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-              className="relative rounded-2xl border bg-card p-6 shadow-md sm:p-8"
+              className="relative rounded-lg border bg-card p-6 shadow-none sm:p-8"
             >
               <div className="mb-6">
                 <p className="text-xs uppercase tracking-wider text-muted-foreground">Section</p>
@@ -156,7 +156,7 @@ function BuildForm() {
         </section>
 
         {/* Live preview (desktop) */}
-        <aside className="sticky top-24 hidden h-[calc(100dvh-7rem)] overflow-auto rounded-2xl border bg-muted/20 p-4 lg:block">
+        <aside className="sticky top-24 hidden h-[calc(100dvh-7rem)] overflow-auto rounded-lg border border-border/70 bg-muted/25 p-4 lg:block">
           <div className="mb-2 flex items-center gap-2 px-2 text-xs text-muted-foreground">
             <FileText className="h-3.5 w-3.5" /> Live preview
           </div>

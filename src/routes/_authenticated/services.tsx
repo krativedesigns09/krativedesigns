@@ -22,18 +22,18 @@ function Services() {
   const navigate = useNavigate();
   return (
     <div className="min-h-dvh bg-background">
-      <header className="border-b">
+      <header className="glass-panel sticky top-0 z-30 border-x-0 border-t-0">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
           <Link to="/" className="font-semibold">{adminConfig.brand.name}</Link>
           <ThemeToggle />
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-12">
-        <div className="mb-10 text-center">
+      <main className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
+        <div className="mb-12 text-center">
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">What are we building today?</h1>
           <p className="mt-2 text-muted-foreground">Pick a service to get started. More coming soon.</p>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-x-8 gap-y-0 sm:grid-cols-2 lg:grid-cols-3">
           {adminConfig.services.map((svc, i) => {
             const Icon = iconMap[svc.id as keyof typeof iconMap] ?? FileText;
             return (
@@ -44,9 +44,9 @@ function Services() {
                 transition={{ delay: i * 0.05 }}
                 disabled={!svc.available}
                 onClick={() => svc.available && navigate({ to: svc.href })}
-                className="group relative flex flex-col items-start gap-4 rounded-2xl border bg-card p-6 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
+                className="group relative flex min-h-48 flex-col items-start gap-4 border-b border-border/70 bg-transparent p-5 text-left transition-colors hover:bg-accent/20 disabled:cursor-not-allowed disabled:opacity-60 sm:px-3"
               >
-                <div className="grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary">
+                <div className="grid h-10 w-10 place-items-center rounded-lg border border-border/70 bg-card/70 text-primary">
                   <Icon className="h-5 w-5" />
                 </div>
                 <div className="flex-1">

@@ -32,7 +32,7 @@ function TemplatePicker() {
 
   return (
     <div className="min-h-dvh bg-background">
-      <header className="sticky top-0 z-30 border-b bg-background/80 backdrop-blur">
+      <header className="glass-panel sticky top-0 z-30 border-x-0 border-t-0">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
           <Button asChild variant="ghost" size="sm">
             <Link to="/build/order"><ArrowLeft className="mr-1 h-4 w-4" />Back</Link>
@@ -58,7 +58,7 @@ function TemplatePicker() {
                 key={t.id}
                 onClick={() => pick(t.id)}
                 className={cn(
-                  "cursor-pointer overflow-hidden p-2 transition hover:shadow-md sm:p-3",
+                  "cursor-pointer overflow-hidden p-2 transition-colors hover:bg-accent/30 sm:p-3",
                   selected && "ring-2 ring-primary",
                 )}
               >

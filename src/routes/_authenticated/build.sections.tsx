@@ -63,7 +63,7 @@ function SectionCard({ sKey, title, description, mandatory, on, onToggle, index 
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.015 }}
-      className={`flex cursor-pointer items-start gap-4 rounded-2xl border bg-card p-4 transition hover:shadow-sm ${on ? "ring-2 ring-primary" : ""}`}
+      className={`flex cursor-pointer items-start gap-4 rounded-lg border bg-card/75 p-4 transition-colors hover:bg-accent/35 ${on ? "ring-2 ring-primary/70" : ""}`}
     >
       <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
         <Icon className="h-5 w-5" />
@@ -154,7 +154,7 @@ function SectionsPicker() {
             const isOpen = !!openGroups[group.group];
             const activeCount = group.sections.filter((s) => selectedSections.includes(s.key)).length;
             return (
-              <div key={group.group} className="rounded-2xl border bg-card">
+              <div key={group.group} className="rounded-lg border border-border/75 bg-card/65">
                 <button
                   type="button"
                   onClick={() => toggleGroup(group.group)}

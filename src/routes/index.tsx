@@ -76,10 +76,10 @@ function Landing() {
 function Nav() {
   const { user } = useAuth();
   return (
-    <header className="sticky top-0 z-30 border-b border-border/60 bg-background/70 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+    <header className="glass-panel sticky top-0 z-30 border-x-0 border-t-0">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
         <Link to="/" className="flex items-center gap-2 font-semibold">
-          <span className="grid h-7 w-7 place-items-center rounded-lg bg-primary text-primary-foreground">
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground">
             <FileText className="h-4 w-4" />
           </span>
           {adminConfig.brand.name}
@@ -108,25 +108,25 @@ function Nav() {
 
 function Hero() {
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-16 pb-12 sm:px-6 sm:pt-24 sm:pb-20">
+    <section className="mx-auto max-w-6xl px-5 pb-14 pt-20 sm:px-8 sm:pb-20 sm:pt-28">
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
         className="flex flex-col items-center text-center"
       >
-        <Badge variant="secondary" className="mb-5 gap-1.5 rounded-full px-3 py-1">
+        <Badge variant="secondary" className="mb-6 gap-1.5 rounded-full px-3 py-1 font-medium">
           <Shield className="h-3.5 w-3.5" /> ATS-friendly · Single column · Selectable text
         </Badge>
-        <h1 className="max-w-3xl text-balance text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
-          A resume that <span className="italic text-muted-foreground">adapts</span> to you.
+        <h1 className="max-w-3xl text-balance text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl">
+          A resume that adapts to you.
         </h1>
-        <p className="mt-5 max-w-xl text-balance text-muted-foreground sm:text-lg">
+        <p className="mt-6 max-w-xl text-balance leading-7 text-muted-foreground sm:text-lg">
           Pick the sections you want. Skip the ones you don't. Your resume rebuilds
           itself — no blank space, no fixed template.
         </p>
         <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
-          <Button asChild size="lg" className="rounded-full px-6">
+          <Button asChild size="lg">
             <Link to="/services">
               Start building <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
@@ -146,30 +146,30 @@ function ProductCard() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-80px" }}
         transition={{ duration: 0.5 }}
-        className="overflow-hidden rounded-3xl border bg-card shadow-sm"
+        className="overflow-hidden border-y border-border/70 bg-card/45"
       >
-        <div className="grid gap-8 p-6 sm:grid-cols-2 sm:p-10">
-          <div className="flex flex-col justify-between gap-6">
+        <div className="grid gap-10 p-6 sm:grid-cols-2 sm:p-12 lg:gap-16">
+          <div className="flex flex-col justify-between gap-8 py-2">
             <div>
-              <Badge className="mb-3 rounded-full" variant="secondary">
+              <Badge className="mb-4 rounded-full" variant="secondary">
                 Resume Builder
               </Badge>
               <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
                 Build a resume in minutes.
               </h2>
-              <p className="mt-3 text-muted-foreground">
+              <p className="mt-4 max-w-md leading-7 text-muted-foreground">
                 Choose only the sections you need. Get a clean PDF and DOCX — both
                 selectable, searchable, and recruiter-ready.
               </p>
             </div>
-            <Button asChild size="lg" className="w-fit rounded-full">
+            <Button asChild size="lg" className="w-fit">
               <Link to="/services">
                 Start Building Resume <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
           </div>
-          <div className="relative rounded-2xl border bg-muted/30 p-5">
-            <div className="rounded-xl bg-white p-5 text-neutral-900 shadow-md">
+          <div className="glass-panel relative p-5 sm:p-7">
+            <div className="rounded-md bg-white p-5 text-neutral-900 shadow-sm sm:p-7">
               <p className="text-lg font-bold">Jane Doe</p>
               <p className="text-xs text-neutral-500">Senior Product Designer</p>
               <hr className="my-3 border-neutral-200" />
@@ -215,8 +215,8 @@ function Features() {
     },
   ];
   return (
-    <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-      <div className="grid gap-4 sm:grid-cols-3">
+    <section className="mx-auto max-w-6xl px-5 pb-24 sm:px-8">
+      <div className="grid gap-8 divide-y divide-border/70 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:gap-0">
         {items.map((f, i) => (
           <motion.div
             key={f.title}
@@ -224,7 +224,7 @@ function Features() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.05 }}
-            className="rounded-2xl border bg-card p-6"
+            className="py-6 sm:px-7 sm:py-3"
           >
             <f.icon className="h-5 w-5 text-primary" />
             <h3 className="mt-3 font-semibold">{f.title}</h3>
@@ -266,7 +266,7 @@ function HomepageFaqs() {
       <h2 className="mb-6 text-2xl font-bold tracking-tight sm:text-3xl">
         Frequently asked questions
       </h2>
-      <div className="divide-y rounded-2xl border">
+      <div className="divide-y divide-border/70 border-y border-border/70">
         {faqs.map((faq) => (
           <div key={faq.id}>
             <button

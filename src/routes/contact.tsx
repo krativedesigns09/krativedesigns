@@ -27,11 +27,11 @@ function Page() {
   const settings = Route.useLoaderData() ?? useSiteSettings().settings;
   return (
     <div className="min-h-dvh bg-background">
-      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+      <div className="mx-auto max-w-3xl px-5 py-16 sm:px-8">
         <Button asChild variant="ghost" size="sm" className="mb-4"><Link to="/">← Home</Link></Button>
-        <h1 className="text-4xl font-bold tracking-tight">Contact us</h1>
-        <p className="mt-6 text-muted-foreground">Have a question, suggestion or feedback? We'd love to hear from you.</p>
-        <a href={`mailto:${settings.content.contactEmail}`} className="mt-6 inline-flex items-center gap-2 rounded-lg border bg-card px-4 py-3 text-sm font-medium hover:bg-accent">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Contact us</h1>
+        <p className="mt-6 leading-7 text-muted-foreground">Have a question, suggestion or feedback? We'd love to hear from you.</p>
+        <a href={`mailto:${settings.content.contactEmail}`} className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-lg border border-border/75 bg-card/65 px-4 py-3 text-sm font-medium transition-colors hover:bg-accent">
           <Mail className="h-4 w-4" />
           {settings.content.contactEmail}
         </a>

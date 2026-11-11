@@ -5,16 +5,16 @@ import { AdSlot } from "@/components/AdSlot";
 export function SiteFooter() {
   const { settings } = useSiteSettings();
   return (
-    <footer className="border-t bg-muted/20">
-      <AdSlot slot="footer" className="border-b py-2" />
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="grid gap-8 sm:grid-cols-3">
+    <footer className="mt-12 border-t border-border/70 bg-card/35">
+      <AdSlot slot="footer" className="border-b border-border/60 py-2" />
+      <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
+        <div className="grid gap-10 sm:grid-cols-[1.3fr_1fr_1fr]">
           <div>
-            <p className="font-semibold">{settings.brand.name}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{settings.brand.tagline}</p>
+            <p className="font-semibold tracking-tight">{settings.brand.name}</p>
+            <p className="mt-2 max-w-xs text-sm leading-6 text-muted-foreground">{settings.brand.tagline}</p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="text-xs font-medium text-muted-foreground">
               Product
             </p>
             <ul className="mt-2 space-y-1 text-sm">
@@ -26,7 +26,7 @@ export function SiteFooter() {
             </ul>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="text-xs font-medium text-muted-foreground">
               Legal
             </p>
             <ul className="mt-2 space-y-1 text-sm">
@@ -38,7 +38,7 @@ export function SiteFooter() {
             </ul>
           </div>
         </div>
-        <p className="mt-8 border-t pt-6 text-center text-xs text-muted-foreground">
+        <p className="mt-10 border-t border-border/60 pt-6 text-xs text-muted-foreground">
           © {new Date().getFullYear()} {settings.brand.name}. All rights reserved.
         </p>
       </div>

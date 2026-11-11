@@ -55,7 +55,7 @@ function SortableRow({ sKey, title }: { sKey: SectionKey; title: string }) {
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`flex touch-none select-none items-center gap-3 rounded-xl border bg-card p-3 ${
+      className={`flex touch-none select-none items-center gap-3 rounded-lg border bg-card p-3 ${
         isDragging ? "z-10 cursor-grabbing shadow-lg ring-2 ring-primary" : "cursor-grab active:cursor-grabbing"
       }`}
       aria-label={`Reorder ${title}`}
@@ -113,7 +113,7 @@ function OrderSections() {
 
   return (
     <div className="min-h-dvh bg-background">
-      <header className="sticky top-0 z-30 border-b bg-background/80 backdrop-blur">
+      <header className="glass-panel sticky top-0 z-30 border-x-0 border-t-0">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
           <Button asChild variant="ghost" size="sm">
             <Link to="/build/form"><ArrowLeft className="mr-1 h-4 w-4" />Back</Link>
@@ -175,7 +175,7 @@ function OrderSections() {
           </div>
         </section>
 
-        <aside className="hidden rounded-2xl border bg-muted/20 p-3 lg:block">
+        <aside className="hidden rounded-lg border border-border/70 bg-muted/25 p-3 lg:block">
           <p className="mb-2 px-1 text-xs text-muted-foreground">Live preview</p>
           <ResumePreview data={data} selectedSections={selectedSections} templateId={templateId} />
         </aside>

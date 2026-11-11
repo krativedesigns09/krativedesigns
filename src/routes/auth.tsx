@@ -69,13 +69,13 @@ function AuthPage() {
   };
 
   return (
-    <div className="grid min-h-dvh place-items-center bg-background px-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl">Welcome</CardTitle>
+    <div className="grid min-h-dvh place-items-center bg-background px-5 py-10">
+      <Card className="glass-panel w-full max-w-md border-border/70">
+        <CardHeader className="px-6 pb-3 pt-7 text-center sm:px-8">
+          <CardTitle className="text-2xl font-semibold tracking-tight">Welcome</CardTitle>
           <CardDescription>Sign in to save and manage your resumes.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 px-6 pb-7 sm:px-8">
           <Button variant="outline" className="w-full" onClick={() => handleOAuth("google")} disabled={loading}>
             {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
             Continue with Google
