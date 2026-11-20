@@ -428,7 +428,7 @@ function AdminPage() {
   return (
     <div className="min-h-dvh bg-background">
       {/* ── Header ── */}
-      <header className="sticky top-0 z-30 border-b bg-background/80 backdrop-blur">
+      <header className="glass-panel sticky top-0 z-30 border-x-0 border-t-0">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:px-4">
           <div className="flex min-w-0 items-center gap-2">
             <Button asChild variant="ghost" size="sm" className="shrink-0 px-2">
@@ -466,7 +466,7 @@ function AdminPage() {
         <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[240px_minmax(0,1fr)]">
           {/* Desktop sidebar — hidden below lg */}
           <aside className="hidden lg:block lg:sticky lg:top-20 lg:self-start">
-            <nav className="flex flex-col gap-1 rounded-xl border bg-card p-2">
+            <nav className="flex flex-col gap-1 rounded-lg border border-border/70 bg-card/65 p-2">
               {NAV.map(({ key, label, icon: Icon }) => (
                 <button
                   key={key}
@@ -1138,7 +1138,7 @@ function AdminPage() {
 
 function SectionCard({ title, desc, children }: { title: string; desc?: string; children: React.ReactNode }) {
   return (
-    <Card className="rounded-2xl">
+    <Card className="rounded-lg">
       <CardHeader className="pb-3">
         <CardTitle className="text-base">{title}</CardTitle>
         {desc && <p className="text-xs text-muted-foreground">{desc}</p>}
@@ -1159,7 +1159,7 @@ function Row({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <Card className="rounded-2xl">
+    <Card className="rounded-lg">
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
       </CardHeader>

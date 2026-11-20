@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { ArrowLeft, Check, Loader2, RefreshCw } from "lucide-react";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
+import { isSignupVerificationCode } from "@/lib/auth-code";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -90,7 +91,7 @@ function AuthPage() {
   };
 
   const verifySignupCode = async () => {
-    if (!pendingSignupEmail || verificationCode.length !== 6) return;
+    if (!pendingSignupEmail || !isSignupVerificationCode(verificationCode)) return;
     setLoading(true);
     try {
       const { data, error } = await supabase.auth.verifyOtp({
@@ -175,7 +176,7 @@ function AuthPage() {
                   <p id="verification-code-help" className="text-xs leading-5 text-muted-foreground">
                     Codes expire automatically. If yours has expired, request a new one.
                   </p>
-                  <Button type="submit" className="w-full" disabled={loading || verificationCode.length !== 6}>
+                  <Button type="submit" className="w-full" disabled={loading || !isSignupVerificationCode(verificationCode)}>
                     {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                     Verify and continue
                   </Button>
