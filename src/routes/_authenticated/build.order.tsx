@@ -38,6 +38,11 @@ export const Route = createFileRoute("/_authenticated/build/order")({
         content:
           "Drag your resume sections into the order that suits your profession before generating the final resume.",
       },
+      { property: "og:title", content: "Order resume sections — Krative" },
+      { property: "og:description", content: "Arrange your selected resume sections before creating your final document." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
     ],
   }),
   component: OrderSections,

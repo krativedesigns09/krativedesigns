@@ -30,6 +30,11 @@ export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
       { title: "Admin — Resume Builder Pro" },
+      { name: "description", content: "Manage Krative site content and account settings." },
+      { property: "og:title", content: "Admin — Krative" },
+      { property: "og:description", content: "Manage Krative site content and account settings." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),

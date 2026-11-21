@@ -37,7 +37,17 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "My Resumes — Dashboard" }] }),
+  head: () => ({
+    meta: [
+      { title: "My Resumes — Krative" },
+      { name: "description", content: "View and continue editing your saved Krative resumes." },
+      { property: "og:title", content: "My Resumes — Krative" },
+      { property: "og:description", content: "View and continue editing your saved Krative resumes." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
   component: Dashboard,
 });
 

@@ -11,6 +11,11 @@ export const Route = createFileRoute("/_authenticated/services")({
     meta: [
       { title: "Choose a service · Resume Builder Pro" },
       { name: "description", content: "Pick a service to start building." },
+      { property: "og:title", content: "Choose a service — Krative" },
+      { property: "og:description", content: "Choose a resume service to start building with Krative." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
     ],
   }),
   component: Services,

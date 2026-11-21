@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { useAuth } from "@/lib/auth-context";
@@ -13,13 +12,20 @@ import { ArrowLeft, Check, Loader2, RefreshCw } from "lucide-react";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { isSignupVerificationCode } from "@/lib/auth-code";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — Resume Builder Pro" },
-      { name: "description", content: "Sign in or create an account to save and manage your resumes." },
+      { title: "Sign in to Krative" },
+      { name: "description", content: "Sign in or create a Krative account to build and manage your resume." },
+      { property: "og:title", content: "Sign in to Krative" },
+      { property: "og:description", content: "Sign in or create a Krative account to build and manage your resume." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
     ],
+    links: [{ rel: "canonical", href: absoluteSiteUrl("/auth") }],
   }),
   component: AuthPage,
 });
@@ -209,27 +215,32 @@ function AuthPage() {
                   <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-border/70" /></div>
                   <div className="relative flex justify-center text-xs"><span className="bg-card px-3 text-muted-foreground">or use email</span></div>
                 </div>
-                <Tabs value={tab} onValueChange={(value) => setTab(value as "signin" | "signup")}>
-                  <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="signin">Sign in</TabsTrigger>
-                    <TabsTrigger value="signup">Create account</TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="signin" className="space-y-3 pt-3">
+                <div role="group" aria-label="Choose sign-in or account creation" className="grid h-10 w-full grid-cols-2 rounded-lg bg-muted p-1">
+                  <Button type="button" size="sm" variant={tab === "signin" ? "outline" : "ghost"} aria-pressed={tab === "signin"} onClick={() => setTab("signin")} className="h-8 w-full">
+                    Sign in
+                  </Button>
+                  <Button type="button" size="sm" variant={tab === "signup" ? "outline" : "ghost"} aria-pressed={tab === "signup"} onClick={() => setTab("signup")} className="h-8 w-full">
+                    Create account
+                  </Button>
+                </div>
+                {tab === "signin" ? (
+                  <div className="space-y-3 pt-3">
                     <div className="space-y-1.5"><Label htmlFor="signin-email">Email</Label><Input id="signin-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
                     <div className="space-y-1.5"><Label htmlFor="signin-password">Password</Label><Input id="signin-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></div>
                     <Button className="w-full" onClick={() => handleEmail("signin")} disabled={loading || !email || !password}>
                       {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Sign in
                     </Button>
-                  </TabsContent>
-                  <TabsContent value="signup" className="space-y-3 pt-3">
+                  </div>
+                ) : (
+                  <div className="space-y-3 pt-3">
                     <div className="space-y-1.5"><Label htmlFor="signup-name">Full name</Label><Input id="signup-name" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} /></div>
                     <div className="space-y-1.5"><Label htmlFor="signup-email">Email</Label><Input id="signup-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
                     <div className="space-y-1.5"><Label htmlFor="signup-password">Password</Label><Input id="signup-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /></div>
                     <Button className="w-full" onClick={() => handleEmail("signup")} disabled={loading || !email || !password}>
                       {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Create account
                     </Button>
-                  </TabsContent>
-                </Tabs>
+                  </div>
+                )}
                 <p className="pt-1 text-center text-xs text-muted-foreground">
                   <Link to="/" className="hover:text-foreground">← Back to home</Link>
                 </p>

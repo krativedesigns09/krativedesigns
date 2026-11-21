@@ -24,6 +24,11 @@ export const Route = createFileRoute("/_authenticated/build/sections")({
     meta: [
       { title: "Choose sections · Resume Builder Pro" },
       { name: "description", content: "Pick the sections you want in your resume." },
+      { property: "og:title", content: "Choose resume sections — Krative" },
+      { property: "og:description", content: "Select the sections to include in your Krative resume." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
     ],
   }),
   component: SectionsPicker,
