@@ -38,6 +38,19 @@ function AnalyticsInjector() {
   return null;
 }
 
+function AdsenseLoader() {
+  useEffect(() => {
+    if (document.getElementById("adsense-script")) return;
+    const script = document.createElement("script");
+    script.id = "adsense-script";
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2486019032025370";
+    document.head.appendChild(script);
+  }, []);
+  return null;
+}
+
 // ── Website + Organization JSON-LD ───────────────────────────────────────────
 function SiteStructuredData() {
   const { settings } = useSiteSettings();
@@ -191,11 +204,6 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2486019032025370"
-          crossOrigin="anonymous"
-        />
       </head>
       <body>
         {children}
@@ -213,6 +221,7 @@ function RootComponent() {
       <ThemeProvider>
         <AuthProvider>
           <SiteSettingsProvider>
+            <AdsenseLoader />
             <AnnouncementBanner />
             <SiteStructuredData />
             <AnalyticsInjector />
