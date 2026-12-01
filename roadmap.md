@@ -1,8 +1,9 @@
 # Work roadmap
 
-- [ ] Finish the current UI refresh: refine dashboard/admin styling and verify public/mobile pages; preserve the resume preview and exports.
-- [ ] Add email sign-up code verification through Cloud Auth, including resend, provider-enforced expiry/attempt limits, and successful sign-in after verification.
-- [ ] Clarify hosted email setup and six-digit code settings required for the email template.
-- [ ] Clarify Google/Apple provider-screen branding requirements without replacing the current account system.
-- [ ] Verify the sign-up/verification UI, existing login path, and public preview; inspect build diagnostics and commit this request.
-- [ ] Defer global AdSense loading until hydration completes to prevent injected markup from disrupting sign-in.
+- [x] Finish the UI refresh and check dashboard/admin access, public-page metadata, and mobile overflow; leave resume preview and exports unchanged.
+- [x] Add provider-backed email signup verification, resend, secure code verification, and direct home navigation after confirmation.
+- [ ] Configure and end-to-end test six-digit verification email delivery and provider expiry/attempt settings; blocked until the owner has an email domain and configures the auth email template.
+- [x] Keep managed Google and Apple providers and brand only the in-app sign-in screen as Krative.
+- [x] Check mocked OTP success, rejection and resend, signed-in dashboard/admin, home return, public pages, mobile width, tests, and build status.
+- [x] Load AdSense after hydration to prevent injected markup from disrupting sign-in.
+- [x] Commit the verified changes.
