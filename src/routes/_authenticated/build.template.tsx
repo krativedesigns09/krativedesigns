@@ -15,11 +15,6 @@ export const Route = createFileRoute("/_authenticated/build/template")({
     meta: [
       { title: "Choose template · Resume Builder Pro" },
       { name: "description", content: "Pick a visual style for your resume. Your data stays the same." },
-      { property: "og:title", content: "Choose a resume template — Krative" },
-      { property: "og:description", content: "Choose a visual style for your resume while keeping your content unchanged." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
     ],
   }),
   component: TemplatePicker,

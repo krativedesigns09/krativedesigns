@@ -37,17 +37,7 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({
-    meta: [
-      { title: "My Resumes — Krative" },
-      { name: "description", content: "View and continue editing your saved Krative resumes." },
-      { property: "og:title", content: "My Resumes — Krative" },
-      { property: "og:description", content: "View and continue editing your saved Krative resumes." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => ({ meta: [{ title: "My Resumes — Dashboard" }] }),
   component: Dashboard,
 });
 
@@ -225,7 +215,7 @@ function Dashboard() {
 
   return (
     <div className="min-h-dvh bg-background">
-      <header className="glass-panel sticky top-0 z-30 border-x-0 border-t-0">
+      <header className="sticky top-0 z-30 border-b bg-background/80 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
           <Link to="/" className="flex items-center gap-2 font-semibold">
             <FileText className="h-5 w-5" /> My Resumes
@@ -242,10 +232,10 @@ function Dashboard() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+      <main className="mx-auto max-w-6xl px-4 py-8">
         <div className="mb-6 flex items-center justify-between">
           <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Welcome back</h1>
+            <h1 className="text-2xl font-bold sm:text-3xl">Welcome back</h1>
             <p className="text-sm text-muted-foreground">{user?.email}</p>
           </div>
           <Button onClick={createNew}><Plus className="mr-2 h-4 w-4" />New Resume</Button>
@@ -259,7 +249,7 @@ function Dashboard() {
             <Button className="mt-4" onClick={createNew}><Plus className="mr-2 h-4 w-4" />Create your first resume</Button>
           </CardContent></Card>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {resumes.map((r) => {
               const pay = payments[r.id];
               // Show correction-window countdown only for the resume currently
@@ -268,7 +258,7 @@ function Dashboard() {
               const firstDlAt = isCurrentResume ? storeFirstDownloadAt : null;
 
               return (
-                <Card key={r.id} className="overflow-hidden border-border/75 bg-card/75">
+                <Card key={r.id} className="overflow-hidden">
                   <CardContent className="space-y-3 p-4">
                     <div className="flex items-start justify-between gap-2">
                       <p className="min-w-0 truncate font-semibold">{r.name}</p>

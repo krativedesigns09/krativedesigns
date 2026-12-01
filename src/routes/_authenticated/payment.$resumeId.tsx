@@ -14,17 +14,7 @@ import { ArrowLeft, CheckCircle2, Copy, ImagePlus, Loader2, ShieldCheck, Upload,
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/payment/$resumeId")({
-  head: () => ({
-    meta: [
-      { title: "Payment Verification — Krative" },
-      { name: "description", content: "Review the payment status for your Krative resume." },
-      { property: "og:title", content: "Payment Verification — Krative" },
-      { property: "og:description", content: "Review the payment status for your Krative resume." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => ({ meta: [{ title: "Payment Verification — Resume Builder Pro" }, { name: "robots", content: "noindex" }] }),
   component: PaymentGate,
 });
 

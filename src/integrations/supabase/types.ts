@@ -26,7 +26,6 @@ export type Database = {
           question: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           answer: string
           category?: string
@@ -72,7 +71,6 @@ export type Database = {
           upi_id: string | null
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -135,7 +133,6 @@ export type Database = {
           provider: string | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -170,7 +167,6 @@ export type Database = {
           slug: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -208,7 +204,6 @@ export type Database = {
           title: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           builder_context?: string | null
           category_id?: string | null
@@ -254,34 +249,33 @@ export type Database = {
       resumes: {
         Row: {
           created_at: string
-          data: NonNullable<Json>
+          data: Json
           download_count: number
           id: string
           name: string
-          selected_sections: NonNullable<Json>
+          selected_sections: Json
           template_id: string
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
-          data?: NonNullable<Json>
+          data?: Json
           download_count?: number
           id?: string
           name?: string
-          selected_sections?: NonNullable<Json>
+          selected_sections?: Json
           template_id?: string
           updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
-          data?: NonNullable<Json>
+          data?: Json
           download_count?: number
           id?: string
           name?: string
-          selected_sections?: NonNullable<Json>
+          selected_sections?: Json
           template_id?: string
           updated_at?: string
           user_id?: string
@@ -291,18 +285,17 @@ export type Database = {
       site_public_settings: {
         Row: {
           id: number
-          settings: NonNullable<Json>
+          settings: Json
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           id: number
-          settings: NonNullable<Json>
+          settings: Json
           updated_at?: string
         }
         Update: {
           id?: number
-          settings?: NonNullable<Json>
+          settings?: Json
           updated_at?: string
         }
         Relationships: []
@@ -310,20 +303,19 @@ export type Database = {
       site_settings: {
         Row: {
           id: number
-          settings: NonNullable<Json>
+          settings: Json
           updated_at: string
           updated_by: string | null
         }
-        ComputedFields: never
         Insert: {
           id?: number
-          settings?: NonNullable<Json>
+          settings?: Json
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
           id?: number
-          settings?: NonNullable<Json>
+          settings?: Json
           updated_at?: string
           updated_by?: string | null
         }
@@ -336,7 +328,6 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string

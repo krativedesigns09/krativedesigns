@@ -21,11 +21,6 @@ export const Route = createFileRoute("/_authenticated/build/form")({
     meta: [
       { title: "Build your resume · Resume Builder Pro" },
       { name: "description", content: "Fill in your details, one section at a time." },
-      { property: "og:title", content: "Build your resume — Krative" },
-      { property: "og:description", content: "Enter your resume information section by section with Krative." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
     ],
   }),
   component: BuildForm,

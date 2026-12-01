@@ -18,11 +18,6 @@ export const Route = createFileRoute("/_authenticated/build/review")({
     meta: [
       { title: "Review & download · Resume Builder Pro" },
       { name: "description", content: "Review your resume and download as PDF or DOCX." },
-      { property: "og:title", content: "Review your resume — Krative" },
-      { property: "og:description", content: "Review your resume and download your finished document." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
     ],
   }),
   component: Review,
