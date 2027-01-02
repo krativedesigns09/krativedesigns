@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import { useState } from "react";
 import {
   ArrowRight,
-  FileText,
   LayoutDashboard,
   Shield,
   Sparkles,
@@ -79,9 +78,12 @@ function Nav() {
     <header className="glass-panel sticky top-0 z-30 border-x-0 border-t-0">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
         <Link to="/" className="flex items-center gap-2 font-semibold">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-            <FileText className="h-4 w-4" />
-          </span>
+          <img
+            src="/icons/kkrative-192.png"
+            alt=""
+            aria-hidden="true"
+            className="h-8 w-8 rounded-lg object-cover"
+          />
           {adminConfig.brand.name}
         </Link>
         <div className="flex items-center gap-2">

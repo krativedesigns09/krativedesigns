@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "Krative Resume Builder",
+  "short_name": "Krative",
+  "description": "Build and manage your professional resume with Krative.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7faf8",
+  "theme_color": "#06251a",
+  "icons": [
+    {
+      "src": "/icons/kkrative-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/kkrative-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
